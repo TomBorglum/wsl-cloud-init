@@ -48,11 +48,21 @@ one `git:https://github.com` credential it stores.
 Opt-in via `-InstallClaudeCode`: the **Claude Code** CLI, wired to the
 **[Context7](https://context7.com)** MCP for current library docs.
 
-Settings ship with it, including the `Concise` output style, and so does a
-`~/.claude/CLAUDE.md` writing style covering every markdown file Claude authors on the instance
-and every comment it writes in code: reference prose rather than narrative, no restating what
-the code or a vendor's documentation already says, and constraints, paths, flags and error text
-never dropped for brevity.
+Settings ship with it, including the `Concise` output style, and so does a writing style
+covering every markdown file Claude authors on the instance and every comment it writes in
+code: reference prose rather than narrative, no restating what the code or a vendor's
+documentation already says, and constraints, paths, flags and error text never dropped for
+brevity. It ships as three files:
+
+| File | Loads |
+| --- | --- |
+| `~/.claude/CLAUDE.md` | Every session. Holds the no-duplication invariant and what brevity never costs |
+| `~/.claude/rules/authored-documents.md` | When a markdown file is read, written or edited |
+| `~/.claude/rules/code-comments.md` | When a code file its globs match is read, written or edited |
+
+A path-scoped rule file reaches the context window at the point Claude touches a matching file
+rather than only at session start, in every project on the instance. Widen
+`rules/code-comments.md`'s `paths` to cover a language it does not list.
 
 Two skills come bundled, both invoked explicitly and never on Claude's own initiative:
 
