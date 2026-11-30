@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.4.0](https://github.com/TomBorglum/wsl-cloud-init/compare/v3.3.0...v3.4.0) (2026-11-30)
+
+
+### Features
+
+* **claude:** split writing rules into path-scoped rule files ([#138](https://github.com/TomBorglum/wsl-cloud-init/issues/138)) ([706bf6f](https://github.com/TomBorglum/wsl-cloud-init/commit/706bf6fa8078b262941c7ad3db4c308ae12b0df0))
+
 ## [3.3.0](https://github.com/TomBorglum/wsl-cloud-init/compare/v3.2.0...v3.3.0) (2026-11-28)
 
 
