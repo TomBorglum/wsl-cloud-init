@@ -325,7 +325,9 @@ Write to the plan file designated by plan mode, using these sections:
 - **Files** — the critical files to create or modify, naming existing functions and utilities
   that should be reused, with their paths. For a pattern repeated across many files, describe
   it once and list a few representative paths.
-- **Verification** — how to test the change end to end.
+- **Verification** — how to test the change end to end, and the rule-file paths the phase's own
+  authoring falls under: `~/.claude/rules/authored-documents.md` for markdown,
+  `~/.claude/rules/code-comments.md` for code.
 - **Phases** — one block per phase, in the format below. A single-phase plan still carries one.
 - **Out of scope** — what this deliberately does not cover.
 - **Open questions** — anything left unresolved, if any.
@@ -389,16 +391,20 @@ A PR gate closes in this order:
 
 1. Write `Status: in progress` into the phase block.
 2. Create the phase branch from the current remote base branch.
-3. Implement the phase, by delegation or in the main session, as the next section sets out.
-4. Run the phase's verification steps.
-5. Count the changed files and re-read the phase's `Deliverable`. A `feature` phase over ten
+3. Read the rule files whose globs match what this phase authors, before any edit:
+   `~/.claude/rules/authored-documents.md` for markdown, `~/.claude/rules/code-comments.md` for
+   code, both where the phase writes both. A path-scoped rule otherwise reaches the context
+   window no earlier than the first `Write`, by which point that file's prose is composed.
+4. Implement the phase, by delegation or in the main session, as the next section sets out.
+5. Run the phase's verification steps.
+6. Count the changed files and re-read the phase's `Deliverable`. A `feature` phase over ten
    changed files, or one whose deliverable no longer stands on its own, stops here under
    **A feature phase stays thin**: record the count in `Notes`, propose a narrower boundary, and
    end the turn with nothing committed and `Status: in progress`.
-6. Commit, push, and open the pull request with `gh pr create`.
-7. Write `Status: awaiting gate`, the branch name, and the PR number and URL into the phase
+7. Commit, push, and open the pull request with `gh pr create`.
+8. Write `Status: awaiting gate`, the branch name, and the PR number and URL into the phase
    block.
-8. Report under the heading `Phase <n> of <total> — <name>: awaiting gate`, give the PR number
+9. Report under the heading `Phase <n> of <total> — <name>: awaiting gate`, give the PR number
    and URL and the count of changed files, state what passed and what did not in the phase's
    verification, and end the turn.
 
@@ -406,7 +412,7 @@ Never merge the pull request. The merge is the user's act and it is what the gat
 
 #### Delegating the implementation
 
-`Agent: main session` implements in place. Any other value delegates the edits of step 3, and only
+`Agent: main session` implements in place. Any other value delegates the edits of step 4, and only
 those, to the agent the field names. Name that agent in the `Agent` call: the band alone already
 attracts the right one, so naming it is what makes the choice certain rather than likely.
 
@@ -416,6 +422,8 @@ anything left implicit is left wrong:
 - The plan file's absolute path, the phase number, and the phase's `Scope` verbatim.
 - The Approach and Files entries that bear on this phase, with the paths, the existing functions
   and patterns to reuse, and the conventions to follow.
+- The rule files of step 3, by path. A subagent starts in its own context, so the step 3 read
+  does not carry into it.
 - What is out of bounds: every file no Files entry names, `git`, `gh`, and the plan file.
 - A report cap, and what the report must state — the files changed, what changed in each, and
   anything left undone.
@@ -423,7 +431,7 @@ anything left implicit is left wrong:
 This session keeps the branch, the verification, the commits, the pull request and every edit to
 the plan file.
 
-Verify in step 4 against the plan, never against the agent's report: a report is a claim about the
+Verify in step 5 against the plan, never against the agent's report: a report is a claim about the
 work, not the work. Where the work fails verification, fix it in this session and record that in
 the phase's `Notes`. Do not re-delegate to a higher band — the band is a decision the user
 approved, and raising it silently hides what it got wrong.
