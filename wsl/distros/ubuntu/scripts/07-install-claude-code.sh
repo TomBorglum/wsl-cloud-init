@@ -42,3 +42,5 @@ sudo -u "$TARGET_USER" cp /opt/wsl-cloud-init/wsl/user/.claude/CLAUDE.md "/home/
 sudo -u "$TARGET_USER" cp -r /opt/wsl-cloud-init/wsl/user/.claude/skills/. "/home/$TARGET_USER/.claude/skills/"
 sudo -u "$TARGET_USER" mkdir -p "/home/$TARGET_USER/.claude/agents"
 sudo -u "$TARGET_USER" cp -r /opt/wsl-cloud-init/wsl/user/.claude/agents/. "/home/$TARGET_USER/.claude/agents/"
+sudo -u "$TARGET_USER" mkdir -p "/home/$TARGET_USER/.claude/rules"
+sudo -u "$TARGET_USER" cp -r /opt/wsl-cloud-init/wsl/user/.claude/rules/. "/home/$TARGET_USER/.claude/rules/"
