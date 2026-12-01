@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.5.0](https://github.com/TomBorglum/wsl-cloud-init/compare/v3.4.0...v3.5.0) (2026-12-01)
+
+
+### Features
+
+* **spec:** patch a pull request through the REST API, not gh pr edit ([#141](https://github.com/TomBorglum/wsl-cloud-init/issues/141)) ([ef10afd](https://github.com/TomBorglum/wsl-cloud-init/commit/ef10afdd75ca40776f3ea6eaf3d1d7bb67ae3c26))
+
 ## [3.4.0](https://github.com/TomBorglum/wsl-cloud-init/compare/v3.3.0...v3.4.0) (2026-11-30)
 
 
