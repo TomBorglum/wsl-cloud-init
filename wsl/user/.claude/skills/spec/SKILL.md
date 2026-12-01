@@ -34,7 +34,8 @@ appears later in the session.
 The three phase rules are the exception to the time limit. They hold after approval as well, for
 as long as the plan has an unfinished phase, and across a cleared session. So does the second
 clause of **Explore is the only subagent before approval**, which governs which subagent
-implements a phase.
+implements a phase. **A pull request is edited through the REST API** has no time limit at all:
+it holds from invocation to the last merged phase.
 
 ### Never assume
 
@@ -116,6 +117,30 @@ not report a one-phase plan in the vocabulary of gates and phases.
 Use the `Status` value, never a synonym. A phase at a PR gate is `awaiting gate`, not
 "complete": the work is done and the merge is not. `complete` is written and reported only after
 step 12 verifies the gate.
+
+### A pull request is edited through the REST API
+
+`gh pr edit` is never called. An open pull request's title and body are changed with:
+
+```
+gh api --method PATCH repos/{owner}/{repo}/pulls/<number> \
+  -f title='<title>' \
+  -F body=@<body-file>
+```
+
+Never add `--input` to that call. Field flags move to the query string whenever `--input` is
+present, and the pull request is left unchanged.
+
+`gh pr edit` fetches the pull request's metadata through the `projectCards` GraphQL field, which
+GitHub sunset. On any `gh` before v2.73.0 it aborts before writing, printing:
+
+```
+gh: Projects (classic) is being deprecated in favor of the new Projects experience, see: https://github.blog/changelog/2024-05-23-sunset-notice-projects-classic/.
+```
+
+The failure is total. A push that preceded the edit has already landed, so the branch is current
+while the title and body are stale. `gh pr create` and `gh pr view` do not query that field and
+are unaffected.
 
 ## Workflow
 
