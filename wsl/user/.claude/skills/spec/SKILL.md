@@ -128,9 +128,8 @@ gh api --method PATCH repos/{owner}/{repo}/pulls/<number> \
   -F body=@<body-file>
 ```
 
-`{owner}` and `{repo}` are literal: `gh` substitutes the current repository. Never add `--input`
-to that call. Field flags move to the query string whenever `--input` is present, and the pull
-request is left unchanged.
+Never add `--input` to that call. Field flags move to the query string whenever `--input` is
+present, and the pull request is left unchanged.
 
 `gh pr edit` fetches the pull request's metadata through the `projectCards` GraphQL field, which
 GitHub sunset. On any `gh` before v2.73.0 it aborts before writing, printing:
