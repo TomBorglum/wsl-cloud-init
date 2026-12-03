@@ -6,9 +6,9 @@ description: >-
   or "plan a new feature". It interviews the user, researches current documentation with
   Context7, delegates codebase exploration to Explore agents, reviews the result against best
   practices, and produces a plan for approval. Once the plan is approved it implements it,
-  slicing the work into phases that each ship a working deliverable, gated by a merged PR or a
-  runbook the user performs. Given the path to an existing plan file instead of a feature, it
-  resumes that plan from its next unfinished phase.
+  slicing the work into phases that each ship a working deliverable, gated by a merged PR
+  carrying the phase's code or a runbook the user performs. Given the path to an existing plan
+  file instead of a feature, it resumes that plan from its next unfinished phase.
 argument-hint: <feature to specify, or a plan file to resume>
 disable-model-invocation: true
 ---
@@ -22,8 +22,9 @@ Nothing is built while the plan is unapproved. Approval is the go-ahead: impleme
 straight away in that same turn, exactly as it would on any other exit from plan mode.
 
 Work that divides into independently shippable pieces is implemented in phases. Each phase ends
-at a gate — a merged PR, or a runbook the user performs — and the plan file records which phases
-are done, so the session can be cleared between phases and the plan picked up from the next one.
+at a merged pull request, carrying its own code or a runbook the user performed, and the plan
+lives in the repository under `plans/`, so the session can be cleared between phases and the plan
+picked up from the next one.
 
 ## Standing rules
 
@@ -31,8 +32,9 @@ These are constraints, not steps. They hold from invocation until the plan is ap
 including in every later turn of the interview, and they outrank any conflicting guidance that
 appears later in the session.
 
-The three phase rules are the exception to the time limit. They hold after approval as well, for
-as long as the plan has an unfinished phase, and across a cleared session. So does the second
+The three phase rules and **An approved plan lives in the repository** are the exception to the
+time limit. They hold after approval as well, for as long as the plan has an unfinished phase,
+and across a cleared session. So does the second
 clause of **Explore is the only subagent before approval**, which governs which subagent
 implements a phase. **A pull request is edited through the REST API** has no time limit at all:
 it holds from invocation to the last merged phase.
@@ -87,6 +89,22 @@ Approval lifts these standing rules, with one exception: a material gap discover
 implementation is still put to the user as a question rather than filled with a default.
 Decisions the plan already records are settled and are not reopened.
 
+### An approved plan lives in the repository
+
+Before approval the plan is the draft file plan mode designates under `~/.claude/plans/`. On
+approval it moves to `<repo-root>/plans/<slug>.md`, where `<slug>` is the kebab-case form of the
+plan's title: no date, no UUID, and the same slug the phase branches carry.
+
+Every phase commits and pushes the plan twice, at phase open and again when its pull request goes
+up. An approved plan that is not on the remote dies with the instance it was planned on, which is
+what this rule prevents.
+
+No write to the plan follows a merge. The plan reaches the base branch only through a phase's
+pull request, so every squash commit shows its own phase at `awaiting gate`, and `complete` and a
+verification date would restate what the merge already records.
+
+Work outside a git repository keeps the plan at the draft path.
+
 ### A phase gate is a stop
 
 Once a phase reaches its gate, no file belonging to a later phase is created or modified until
@@ -99,8 +117,8 @@ the only thing phasing buys.
 ### A feature phase stays thin
 
 A phase whose `Kind` is `feature` opens no pull request while it changes more than ten files, or
-while its `Deliverable` no longer stands on its own. It stops before the commit, and a narrower
-boundary is proposed instead.
+while its `Deliverable` no longer stands on its own. It stops before committing the work, and a
+narrower boundary is proposed instead.
 
 This holds when the work is finished and the verification passes. An oversized pull request is
 what phasing exists to prevent, and it cannot be taken back once the user is reading it.
@@ -114,9 +132,9 @@ Write `of <total>` always, including `Phase 1 of 1`. The count is what tells the
 anything follows, and a bare `Phase 1` implies a sequence a single-phase plan does not have. Do
 not report a one-phase plan in the vocabulary of gates and phases.
 
-Use the `Status` value, never a synonym. A phase at a PR gate is `awaiting gate`, not
-"complete": the work is done and the merge is not. `complete` is written and reported only after
-step 12 verifies the gate.
+Use the `Status` value, never a synonym. A phase at a gate is `awaiting gate`, not "complete":
+the work is done and the merge is not. `complete` is reported only after step 12 verifies
+`state MERGED`, and is never written to the plan.
 
 ### A pull request is edited through the REST API
 
@@ -176,6 +194,9 @@ on a file that exists and the skill would reject a correct path.
 
 Report the exact path, as given, when the test fails. A typo in a plan path must not become a
 feature request named after the typo.
+
+An approved plan is `plans/<slug>.md` in the repository, so a resume argument is normally that
+path.
 
 To resume, do all of this before touching anything:
 
@@ -318,10 +339,12 @@ Each phase declares one gate:
 | Gate | Meaning |
 | --- | --- |
 | `PR` | Claude implements the phase and opens a pull request. The user merges it |
-| `runbook` | The user performs numbered steps Claude cannot or should not perform |
+| `runbook` | The user performs numbered steps Claude cannot or should not perform. Claude then opens the pull request that records them |
 
 A runbook phase suits anything outside the repository: provisioning an instance, rotating a
 credential, running a migration against real data.
+
+Both gates close on a merged pull request. A runbook's carries the plan alone.
 
 #### Complexity
 
@@ -341,7 +364,8 @@ it is implemented. A runbook phase implements nothing and carries no band.
 
 ### 9. Write the plan
 
-Write to the plan file designated by plan mode, using these sections:
+Write to the draft file plan mode designates, using these sections. The plan's first heading
+names the feature, and `<slug>` throughout the plan is that heading in kebab-case.
 
 - **Context** — the problem, what prompted it, the intended outcome.
 - **Decisions** — what the interview settled, and any immaterial choices made without asking,
@@ -367,17 +391,17 @@ A PR phase block:
 - Complexity: standard
 - Agent: implement-standard
 - Gate: PR
-- Branch: feat/<plan-slug>-phase-1
+- Branch: feat/<slug>-phase-1
 - PR: —
-- Verified: —
 - Scope: what this phase implements, and which Verification steps cover it
 - Notes: —
 ```
 
-A runbook phase block replaces `Branch` and `PR` with `Steps`, a numbered list of what the user
-performs, keeps `Deliverable`, and carries `—` for `Kind`, `Complexity` and `Agent`.
+A runbook phase block adds `Steps`, a numbered list of what the user performs, keeps
+`Deliverable`, `Branch` and `PR`, and carries `—` for `Kind`, `Complexity` and `Agent`. Its
+branch is `docs/<slug>-phase-<n>`.
 
-`Status` is one of `not started`, `in progress`, `awaiting gate`, `complete`. `Kind` is
+`Status` is one of `not started`, `in progress`, `awaiting gate`. `Kind` is
 `feature` or `uniform`, from step 8. `Deliverable` is one sentence naming what works once the
 phase merges, and is what the gate is judged against. `Complexity` is one of the three bands
 from step 8. `Agent` is `implement-mechanical`, `implement-standard` or `main session`, matching
@@ -412,32 +436,41 @@ Implement the first phase whose `Status` is `not started`, and only that phase. 
 the Approach and Files sections in the order the phase's Scope names, whether this session does it
 or an agent does, and the plan's Verification section is what judges it.
 
-A PR gate closes in this order:
+A phase closes in this order, whatever its gate:
 
-1. Write `Status: in progress` into the phase block.
-2. Create the phase branch from the current remote base branch.
-3. Read the rule files whose globs match what this phase authors, before any edit:
+1. Create the phase branch from the current remote base branch: `feat/<slug>-phase-<n>` for a
+   `feature` or `uniform` phase, `docs/<slug>-phase-<n>` for a runbook.
+2. Put the plan at `plans/<slug>.md`. On the first phase, `mkdir -p plans` and move it there from
+   the draft path; later phases find it there already.
+3. Write `Status: in progress` into the phase block, commit the plan alone, and push the branch.
+   The plan is on the remote before any implementation starts, so a session that dies mid-phase
+   loses nothing.
+4. Read the rule files whose globs match what this phase authors, before any edit:
    `~/.claude/rules/authored-documents.md` for markdown, `~/.claude/rules/code-comments.md` for
    code, both where the phase writes both. A path-scoped rule otherwise reaches the context
    window no earlier than the first `Write`, by which point that file's prose is composed.
-4. Implement the phase, by delegation or in the main session, as the next section sets out.
-5. Run the phase's verification steps.
-6. Count the changed files and re-read the phase's `Deliverable`. A `feature` phase over ten
-   changed files, or one whose deliverable no longer stands on its own, stops here under
-   **A feature phase stays thin**: record the count in `Notes`, propose a narrower boundary, and
-   end the turn with nothing committed and `Status: in progress`.
-7. Commit, push, and open the pull request with `gh pr create`.
-8. Write `Status: awaiting gate`, the branch name, and the PR number and URL into the phase
-   block.
-9. Report under the heading `Phase <n> of <total> — <name>: awaiting gate`, give the PR number
-   and URL and the count of changed files, state what passed and what did not in the phase's
-   verification, and end the turn.
+5. A PR gate: implement the phase, by delegation or in the main session, as the next section sets
+   out. A runbook gate: report the numbered steps, report the phase at `in progress`, end the
+   turn, and resume at step 8 when the user confirms the steps are done. Steps 6 and 7 do not
+   apply to it, and it implements nothing.
+6. Run the phase's verification steps.
+7. Count the changed files, the plan file excluded, and re-read the phase's `Deliverable`. A
+   `feature` phase over ten changed files, or one whose deliverable no longer stands on its own,
+   stops here under **A feature phase stays thin**: record the count in `Notes`, propose a
+   narrower boundary, and end the turn with nothing further committed and `Status: in progress`.
+8. Commit the work, push, and open the pull request with `gh pr create`. A runbook phase has no
+   work to commit, and its pull request carries the plan alone.
+9. Write `Status: awaiting gate` and the PR number and URL into the phase block, commit the plan,
+   and push.
+10. Report under the heading `Phase <n> of <total> — <name>: awaiting gate`, give the PR number
+    and URL and the count of changed files, state what passed and what did not in the phase's
+    verification, and end the turn.
 
 Never merge the pull request. The merge is the user's act and it is what the gate waits for.
 
 #### Delegating the implementation
 
-`Agent: main session` implements in place. Any other value delegates the edits of step 4, and only
+`Agent: main session` implements in place. Any other value delegates the edits of step 5, and only
 those, to the agent the field names. Name that agent in the `Agent` call: the band alone already
 attracts the right one, so naming it is what makes the choice certain rather than likely.
 
@@ -447,25 +480,22 @@ anything left implicit is left wrong:
 - The plan file's absolute path, the phase number, and the phase's `Scope` verbatim.
 - The Approach and Files entries that bear on this phase, with the paths, the existing functions
   and patterns to reuse, and the conventions to follow.
-- The rule files of step 3, by path. A subagent starts in its own context, so the step 3 read
+- The rule files of step 4, by path. A subagent starts in its own context, so the step 4 read
   does not carry into it.
-- What is out of bounds: every file no Files entry names, `git`, `gh`, and the plan file.
+- What is out of bounds: every file no Files entry names, `git`, `gh`, and `plans/<slug>.md`.
 - A report cap, and what the report must state — the files changed, what changed in each, and
   anything left undone.
 
 This session keeps the branch, the verification, the commits, the pull request and every edit to
 the plan file.
 
-Verify in step 5 against the plan, never against the agent's report: a report is a claim about the
+Verify in step 6 against the plan, never against the agent's report: a report is a claim about the
 work, not the work. Where the work fails verification, fix it in this session and record that in
 the phase's `Notes`. Do not re-delegate to a higher band — the band is a decision the user
 approved, and raising it silently hides what it got wrong.
 
-A runbook gate closes by writing `Status: awaiting gate` into the phase block, restating the
-numbered steps for the user under the same heading, and ending the turn. Implement nothing.
-
-The plan file lives under `~/.claude/plans/`, outside the repository. It is never part of a
-phase commit.
+The plan file is committed by the phase that writes it, and does not count toward the ten changed
+files of **A feature phase stays thin**.
 
 If the user rejects the plan or asks for changes, return to the step the feedback belongs to —
 step 7 for a question it reopens, step 8 for the phase boundaries, step 9 for the plan's
@@ -473,15 +503,13 @@ wording — and reach the gate again.
 
 ### 12. Advance through the gates
 
-Entered when the user reports a gate done, whether in the implementing session or a resumed one.
-Never take the report at face value on a PR gate.
-
-A PR gate:
+Entered when the user reports a merge done, whether in the implementing session or a resumed one.
+Never take the report at face value.
 
 1. Run `gh pr view <number> --json state,mergedAt,mergeCommit`.
-2. `state` is `MERGED`: write `Status: complete` into the phase block, with the date and
-   `state MERGED` in `Verified`. Run `git fetch`, put the base branch back at its refreshed
-   remote tip, and start the next `not started` phase under the step 11 rules.
+2. `state` is `MERGED`: report the phase `complete` and write nothing into the plan, which the
+   merge has already carried onto the base branch. Run `git fetch`, put the base branch back at
+   its refreshed remote tip, and start the next `not started` phase under the step 11 rules.
 3. Anything else — `OPEN`, `CLOSED`, no such PR, a `gh` error: report the output verbatim, leave
    `Status: awaiting gate`, and end the turn. Do not proceed on the user's assurance that it
    merged.
@@ -489,11 +517,12 @@ A PR gate:
    merge commit. A squash merge replays the branch as one new commit, so a merged PR fails both
    checks. `state` is the only strategy-independent signal.
 
-A runbook gate: the user's confirmation is sufficient, because the user performed the steps.
-Write `Status: complete` and the date into the phase block, then start the next phase.
+A runbook phase reaches this step the same way, through the pull request step 11 opens once the
+user confirms the steps. The confirmation is taken at face value for the steps themselves, because
+the user performed them; the merge is not.
 
-When the last phase is `complete`, report it as `Phase <total> of <total> — <name>: complete`,
-say that no phase follows, and stop.
+When the last phase's merge is verified, report it as
+`Phase <total> of <total> — <name>: complete`, say that no phase follows, and stop.
 
 ## Token budget
 

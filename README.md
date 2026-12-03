@@ -72,7 +72,9 @@ Two skills come bundled, both invoked explicitly and never on Claude's own initi
   reaches you for approval, then builds it once you approve. Each phase of the plan records a
   complexity band and the agent that implements it, before approval. A phase that brings new
   functionality is sliced to one working vertical, so each pull request stays inside what a
-  reviewer can hold at once.
+  reviewer can hold at once. An approved plan is committed to `plans/` in the repository and
+  pushed at the start of every phase, so a merged pull request carries the plan that produced it
+  and reprovisioning the instance loses no plan.
 
 Three subagent definitions ship alongside them, in `~/.claude/agents/`:
 
