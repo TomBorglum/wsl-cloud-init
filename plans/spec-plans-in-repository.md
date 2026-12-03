@@ -149,7 +149,7 @@ already one release behind this repository.
 ## Phases
 
 ### Phase 1 — Plan in the repository
-- Status: in progress
+- Status: awaiting gate
 - Kind: feature
 - Deliverable: `/spec` keeps an approved plan at `plans/<slug>.md` in the repository, pushed from
   phase open and carried by every phase's pull request, so a merged pull request holds the plan
@@ -158,7 +158,7 @@ already one release behind this repository.
 - Agent: main session
 - Gate: PR
 - Branch: feat/spec-plans-in-repository-phase-1
-- PR: —
+- PR: #143 https://github.com/TomBorglum/wsl-cloud-init/pull/143
 - Scope: every edit in Files, verified by all seven Verification steps.
 - Notes: the main session implements it because the skill governs that session's own behaviour,
   and the phase must move, commit and push its own plan while following the rules it is writing.
