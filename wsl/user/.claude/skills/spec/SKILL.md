@@ -495,17 +495,38 @@ This session keeps the branch, the verification, the commits, the pull request a
 the plan file.
 
 Verify in step 6 against the plan, never against the agent's report: a report is a claim about the
-work, not the work. A failed verification goes back to the same agent with `SendMessage`,
-addressed by the id the `Agent` call returned. A completed subagent resumes without a new `Agent`
-invocation and keeps the tool set and prompt cache of its first run. Load `SendMessage` with
-`ToolSearch` (`select:SendMessage`) at that point, because a resumed session never ran step 1.
+work, not the work.
+
+A failed verification goes back to the same agent with `SendMessage`, addressed by the id the
+`Agent` call returned. A completed subagent resumes without a new `Agent` invocation and keeps the
+tool set and prompt cache of its first run. Load `SendMessage` with `ToolSearch`
+(`select:SendMessage`) at that point, because a resumed session never ran step 1. Record the round
+trip in the phase's `Notes`.
 
 A resumed subagent runs in the background, so the turn may end at the `SendMessage` call with
-`Status: in progress`, and the phase closes when the task notification arrives. One round trip
-only: if the re-run fails again, the turn ends with the verbatim failure reported, nothing further
-committed and `Status: in progress`. Record the round trip in the phase's `Notes`. Never start a
-second agent for the repair. Do not re-delegate to a higher band — the band is a decision the user
+`Status: in progress`, and the phase closes when the task notification arrives.
+
+A phase gets one round trip, counting every verification failure rather than every failing step: a
+second failure of a different step is still a second failure. A second failure is a gap in the
+plan, not in the agent, and this session does not implement the repair, because specification is
+its job and implementation is not. The loop is implement, verify, repair once, re-specify,
+re-delegate. At that stop:
+
+- The turn ends with the verbatim failure reported, nothing further committed and
+  `Status: in progress`.
+- The working tree stays dirty. The failing edits are the evidence for what went wrong, and
+  discarding them destroys it.
+- The gap goes to the user as a question under **Never assume**. The answer is written into the
+  plan's Decisions, Approach or Files, and the phase is then delegated afresh at the same band.
+
+Never re-delegate to a higher band, at the repair or afterwards: the band is a decision the user
 approved, and raising it silently hides what it got wrong.
+
+Never start a second agent to work the same repair alongside the first. A dead id is a different
+case. `SendMessage` reaches a subagent only inside the session that spawned it, so a cleared
+session leaves the id unreachable. The phase is then delegated afresh at the same band with the
+failure in the prompt. That is not the banned second agent: the phase starts over rather than being
+repaired, and nothing runs in parallel with it.
 
 The plan file is committed by the phase that writes it, and does not count toward the ten changed
 files of **A feature phase stays thin**.
