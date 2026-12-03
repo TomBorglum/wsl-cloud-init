@@ -48,11 +48,28 @@ main session keeps only the conversation, the plan, the branch, the gate and the
   delegation prompt names are where the authoring rules come from.
 - **`maxTurns` is not used to bound the repair.** The bound is the one stated round trip, not a
   turn ceiling that can cut an agent off mid-edit.
-- **A second failed re-run stops the phase.** Chosen without asking, and recorded here because the
-  answer to the repair question named no bound: the turn ends with the verbatim failure reported,
-  nothing further committed and `Status: in progress`, matching what **A feature phase stays thin**
-  already does. The alternative — the main session implements the repair — is the outcome the
-  repair decision rejected.
+- **A second failed re-run is a specification defect, not an implementation one.** A subagent has
+  no choice but to hand control back; the question is what this session does once it has control.
+  It does not implement, because specification is its job and implementation is not. The gap goes
+  to the user as a question under **Never assume**, the answer is written into the plan, and the
+  phase is then delegated afresh at the same band. The loop is implement, verify, repair once,
+  re-specify, re-delegate.
+- **One round trip per phase**, counting every verification failure, not one per failing
+  verification step. A second failure of a different step is still a second failure.
+- **The working tree is left dirty at that stop.** The failing edits are the evidence for what
+  went wrong, and discarding them destroys it. The skill says so, because a resumed session
+  otherwise cannot tell a stopped phase from a session that died mid-phase.
+- **An unreachable agent is not a plan gap.** `SendMessage` reaches a subagent only inside the
+  session that spawned it, so a cleared session leaves the id dead. The phase is then delegated
+  afresh at the same band with the failure in the prompt. Taken without asking, because the
+  orchestration was delegated: the implementor is replaceable, the band and the plan are not.
+  This is not the banned move, which is a second agent working the same repair alongside the
+  first.
+- **Semantic equivalence is scoped.** The five approved decisions change behaviour as approved and
+  the identified gaps gain behaviour the skill does not currently define. Everything else keeps
+  its semantics — the gates, the phase rules, the interview, the research channel, the bands, the
+  dispatch rules, the thin-phase stop and the merge verification — however the wording and
+  structure move.
 - **`complex` is implemented by a new `implement-complex` agent**, Opus 5 at `high` effort.
   `high` matches the main session's own `effortLevel`, so delegating moves where the work happens
   without changing what it would have been, and the escalation across the three bands is carried
@@ -93,7 +110,7 @@ statements that still route a phase to the main session are removed.
 
 | Path | Change |
 | --- | --- |
-| `wsl/user/.claude/skills/spec/SKILL.md` | Step 5's **Length-capped** bullet gains "at most 20 lines". In **Delegating the implementation**, the `A report cap, and what the report must state` bullet is replaced by the 15-line exceptions-only contract and a bullet naming the overflow file's absolute path. The sentence `Where the work fails verification, fix it in this session` is replaced by the `SendMessage` round trip to the id the `Agent` call returned, its one-round bound, the note that a resumed subagent runs in the background so the turn may end at `Status: in progress` and the phase closes on the task notification, and the instruction to load `SendMessage` with `ToolSearch` (`select:SendMessage`) at that point, because a resumed session never ran step 1 |
+| `wsl/user/.claude/skills/spec/SKILL.md` | Step 5's **Length-capped** bullet gains "at most 20 lines". In **Delegating the implementation**, the `A report cap, and what the report must state` bullet is replaced by the 15-line exceptions-only contract and a bullet naming the overflow file's absolute path. The sentence `Where the work fails verification, fix it in this session` is replaced by the `SendMessage` round trip to the id the `Agent` call returned, its one-round bound, the note that a resumed subagent runs in the background so the turn may end at `Status: in progress` and the phase closes on the task notification, and the instruction to load `SendMessage` with `ToolSearch` (`select:SendMessage`) at that point, because a resumed session never ran step 1. The same section states the terminal case: one round trip per phase counting every verification failure; a second failure is a gap in the plan, so the turn ends with the verbatim failure reported, the working tree left dirty as evidence, `Status: in progress`, and the gap put to the user as a question whose answer is written into the plan before the phase is delegated afresh at the same band; and `SendMessage` reaching a subagent only inside the session that spawned it, so an unreachable id means the phase is re-delegated at the same band rather than repaired here |
 | `wsl/user/.claude/agents/implement-mechanical.md` | Replace the final `Report within the length the delegation prompt sets` bullet with the three contract rules: run the phase's Verification steps and fix self-inflicted breakage, reporting pass or fail and the verbatim text of what still fails; report in at most 15 lines, verdict first, then only what `git` cannot show; never list the changed files or describe the change file by file, and send verbatim output over five lines to the overflow file the delegation prompt names |
 | `wsl/user/.claude/agents/implement-standard.md` | The same three rules, worded identically |
 | `README.md` | In the paragraph beginning `The two `implement-*` agents take one approved plan phase each`, the clause listing `the verification` among what is left to the delegating session becomes the two-sided arrangement: the agent runs the phase's verification, the delegating session re-runs it and owns the gate |
@@ -106,9 +123,15 @@ statements that still route a phase to the main session are removed.
 | `wsl/user/.claude/skills/spec/SKILL.md` | The Complexity table's `complex` row: `the main session` becomes `` `implement-complex` ``. The `Agent` field's allowed values become `implement-mechanical`, `implement-standard` or `implement-complex`. Step 5's `implement the phase, by delegation or in the main session` becomes delegation alone. **Delegating the implementation** opens with every PR phase delegating rather than with `Agent: main session` implements in place, and states that this session implements nothing |
 | `README.md` | `Three subagent definitions` becomes `Four`; a table row for `implement-complex` (Opus 5, high effort); `The two `implement-*` agents` becomes `The three` |
 
+### Phase 3
+
+| Path | Change |
+| --- | --- |
+| `wsl/user/.claude/skills/spec/SKILL.md` | Step 11's selector currently reads `Implement the first phase whose `Status` is `not started`, and only that phase`, and step 12 advances a phase at `awaiting gate`. A phase at `in progress` matches neither, and two places produce one: step 7's thin-phase stop and the repair stop of phase 1. Define how a session resumes a phase at `in progress`, covering both producers, and name it in step 2's resume path so a cleared session reads its next action from the phase block alone |
+
 ## Verification
 
-Both phases author markdown only, so the authoring falls under
+All three phases author markdown only, so the authoring falls under
 `~/.claude/rules/authored-documents.md`.
 
 1. `git diff` names no path outside the phase's Files table.
@@ -122,7 +145,9 @@ Both phases author markdown only, so the authoring falls under
 5. `head -12 wsl/user/.claude/agents/implement-complex.md` shows `name: implement-complex`,
    `model: claude-opus-5`, `effort: high`, and a `tools` line identical to
    `implement-standard.md`.
-6. End to end, performed by the user because it writes outside the repository: run the three `cp`
+6. `grep -n 'in progress' wsl/user/.claude/skills/spec/SKILL.md` shows, after phase 3, a rule that
+   selects a phase at that status. Before phase 3 it shows only the writers of the status.
+7. End to end, performed by the user because it writes outside the repository: run the three `cp`
    commands of `wsl/distros/ubuntu/scripts/07-install-claude-code.sh` lines 42-46 against the
    working tree, start a fresh `claude` session, and confirm `/agents` lists `implement-complex`
    and that `/spec` on a throwaway feature proposes a `complex` phase naming it.
@@ -130,7 +155,7 @@ Both phases author markdown only, so the authoring falls under
 ## Phases
 
 ### Phase 1 — Handoff contract
-- Status: awaiting gate
+- Status: in progress
 - Kind: feature
 - Deliverable: a delegated phase verifies itself and hands back a 15-line exceptions-only report, and a failed re-run returns to the same agent instead of the main session
 - Complexity: standard
@@ -139,7 +164,7 @@ Both phases author markdown only, so the authoring falls under
 - Branch: feat/spec-phase-delegation-contract-phase-1
 - PR: #145 https://github.com/TomBorglum/wsl-cloud-init/pull/145
 - Scope: the four Phase 1 rows of Files. Verification steps 1 to 4
-- Notes: banded `standard`, not `complex`: the edits are enumerated above and confined to the delegation contract, and no permission surface is touched. No repair round trip was needed; the delegating session removed one redundant phrase from step 5's cap bullet after verification passed
+- Notes: banded `standard`, not `complex`: the edits are enumerated above and confined to the delegation contract, and no permission surface is touched. No repair round trip was needed; the delegating session removed one redundant phrase from step 5's cap bullet after verification passed. Reopened from `awaiting gate` after review found the repair path's terminal case undefined: PR #145 is amended rather than followed up, because nothing is merged yet
 
 ### Phase 2 — The complex band
 - Status: not started
@@ -152,6 +177,18 @@ Both phases author markdown only, so the authoring falls under
 - PR: —
 - Scope: the three Phase 2 rows of Files. Verification steps 1, 2, 4 and 5
 - Notes: `implement-complex` cannot implement its own introduction — `~/.claude/agents/` is populated by `cp` at provision time, so the first phase able to use it is one planned after reprovisioning
+
+### Phase 3 — The parked phase
+- Status: not started
+- Kind: feature
+- Deliverable: a session resumed on a phase at `Status: in progress` reads its next action from the phase block, instead of matching neither step 11's selector nor step 12's gate
+- Complexity: standard
+- Agent: implement-standard
+- Gate: PR
+- Branch: feat/spec-phase-delegation-contract-phase-3
+- PR: —
+- Scope: the one Phase 3 row of Files. Verification steps 1 and 7
+- Notes: this gap predates the plan. Step 7's thin-phase stop already produces an unselectable phase, and phase 1's repair stop adds a second producer. Kept out of phase 1 so that pull request stays inside its own deliverable
 
 ## Out of scope
 
