@@ -39,10 +39,22 @@ main session keeps only the conversation, the plan, the branch, the gate and the
   `Agent` call returned. A completed subagent resumes without a new `Agent` invocation, keeping
   the tool set of its first run and reading the prompt cache that run warmed. Not to the main
   session, and not to a higher band.
-- **The repair is a background run.** A resumed subagent runs in the background, so the main
-  session does not block on it: the turn may end at the `SendMessage` call with
-  `Status: in progress`, and the phase closes when the task notification arrives. The skill must
-  say so, or the repair reads as inline work and the gate appears stalled.
+- **The background run is not mentioned.** Reversed after review: every delegation runs in the
+  background, the step 5 delegation included, and the skill states it nowhere. Saying it only of
+  the resume implies a difference that does not exist.
+- **A reported blocker and a failed re-run are different events.** An agent that reports a blocker
+  or a material gap goes straight to the question-and-re-specify path. No `SendMessage`: it has
+  already answered. Only a disagreement — the agent claimed success and step 6 failed — gets the
+  round trip.
+- **The round trip is triage, not a retry.** A step 6 failure after a reported success has four
+  possible causes: the prompt listed the wrong verification, the plan's verification is wrong or
+  out of the phase's reach, the agent claimed a pass it did not earn, or the check is flaky. Only
+  the third is fixed by trying again. Forwarding the failure without diagnosing it buys the
+  diagnosis from the agent that holds the files, and the agent either fixes it or reports the gap
+  the contract already requires.
+- **Resume beats a fresh delegation on cost, not on backgroundness.** The prompt cache is warm and
+  the files are read, where a fresh delegation would make this session re-compose a fully
+  prescriptive prompt — the cost the delegation exists to avoid.
 - **`omitClaudeMd` stays unset on all three agents.** It would drop
   `wsl/user/.claude/CLAUDE.md` from the agent's context, and that file plus the rule files the
   delegation prompt names are where the authoring rules come from.
@@ -110,7 +122,8 @@ statements that still route a phase to the main session are removed.
 
 | Path | Change |
 | --- | --- |
-| `wsl/user/.claude/skills/spec/SKILL.md` | Step 5's **Length-capped** bullet gains "at most 20 lines". In **Delegating the implementation**, the `A report cap, and what the report must state` bullet is replaced by the 15-line exceptions-only contract and a bullet naming the overflow file's absolute path. The sentence `Where the work fails verification, fix it in this session` is replaced by the `SendMessage` round trip to the id the `Agent` call returned, its one-round bound, the note that a resumed subagent runs in the background so the turn may end at `Status: in progress` and the phase closes on the task notification, and the instruction to load `SendMessage` with `ToolSearch` (`select:SendMessage`) at that point, because a resumed session never ran step 1. The same section states the terminal case: one round trip per phase counting every verification failure; a second failure is a gap in the plan, so the turn ends with the verbatim failure reported, the working tree left dirty as evidence, `Status: in progress`, and the gap put to the user as a question whose answer is written into the plan before the phase is delegated afresh at the same band; and `SendMessage` reaching a subagent only inside the session that spawned it, so an unreachable id means the phase is re-delegated at the same band rather than repaired here |
+| `wsl/user/.claude/skills/spec/SKILL.md` (second amendment) | Cut `A resumed subagent runs in the background, so the turn may end at the `SendMessage` call with `Status: in progress`, and the phase closes when the task notification arrives`. Separate the two hand-back events: a reported blocker or material gap goes straight to the question-and-re-specify path with no `SendMessage`, and only a disagreement between the agent's claimed success and step 6 gets the round trip. State that the round trip is triage rather than a retry, and that the resume is chosen for the warm prompt cache and the files already read |
+| `wsl/user/.claude/skills/spec/SKILL.md` | Step 5's **Length-capped** bullet gains "at most 20 lines". In **Delegating the implementation**, the `A report cap, and what the report must state` bullet is replaced by the 15-line exceptions-only contract and a bullet naming the overflow file's absolute path. The sentence `Where the work fails verification, fix it in this session` is replaced by the `SendMessage` round trip to the id the `Agent` call returned, its one-round bound, and the instruction to load `SendMessage` with `ToolSearch` (`select:SendMessage`) at that point, because a resumed session never ran step 1. The same section states the terminal case: one round trip per phase counting every verification failure; a second failure is a gap in the plan, so the turn ends with the verbatim failure reported, the working tree left dirty as evidence, `Status: in progress`, and the gap put to the user as a question whose answer is written into the plan before the phase is delegated afresh at the same band; and `SendMessage` reaching a subagent only inside the session that spawned it, so an unreachable id means the phase is re-delegated at the same band rather than repaired here |
 | `wsl/user/.claude/agents/implement-mechanical.md` | Replace the final `Report within the length the delegation prompt sets` bullet with the three contract rules: run the phase's Verification steps and fix self-inflicted breakage, reporting pass or fail and the verbatim text of what still fails; report in at most 15 lines, verdict first, then only what `git` cannot show; never list the changed files or describe the change file by file, and send verbatim output over five lines to the overflow file the delegation prompt names |
 | `wsl/user/.claude/agents/implement-standard.md` | The same three rules, worded identically |
 | `README.md` | In the paragraph beginning `The two `implement-*` agents take one approved plan phase each`, the clause listing `the verification` among what is left to the delegating session becomes the two-sided arrangement: the agent runs the phase's verification, the delegating session re-runs it and owns the gate |
@@ -155,7 +168,7 @@ All three phases author markdown only, so the authoring falls under
 ## Phases
 
 ### Phase 1 — Handoff contract
-- Status: awaiting gate
+- Status: in progress
 - Kind: feature
 - Deliverable: a delegated phase verifies itself and hands back a 15-line exceptions-only report, and a failed re-run returns to the same agent instead of the main session
 - Complexity: standard
@@ -164,7 +177,7 @@ All three phases author markdown only, so the authoring falls under
 - Branch: feat/spec-phase-delegation-contract-phase-1
 - PR: #145 https://github.com/TomBorglum/wsl-cloud-init/pull/145
 - Scope: the four Phase 1 rows of Files. Verification steps 1 to 4
-- Notes: banded `standard`, not `complex`: the edits are enumerated above and confined to the delegation contract, and no permission surface is touched. No repair round trip was needed; the delegating session removed one redundant phrase from step 5's cap bullet after verification passed. Reopened from `awaiting gate` after review found the repair path's terminal case undefined: PR #145 is amended rather than followed up, because nothing is merged yet
+- Notes: banded `standard`, not `complex`: the edits are enumerated above and confined to the delegation contract, and no permission surface is touched. No repair round trip was needed; the delegating session removed one redundant phrase from step 5's cap bullet after verification passed. Reopened from `awaiting gate` after review found the repair path's terminal case undefined: PR #145 is amended rather than followed up, because nothing is merged yet. Reopened a second time: review found the background-run sentence true of every delegation and stated nowhere else, and the round trip applied to a reported blocker the agent had already answered
 
 ### Phase 2 — The complex band
 - Status: not started
