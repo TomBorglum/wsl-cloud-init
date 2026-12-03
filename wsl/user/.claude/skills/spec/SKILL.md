@@ -249,8 +249,8 @@ Every agent prompt must be:
 - **Fully prescriptive** — list the exact questions to answer and the exact output format
   required. Subagents run on a small model at low effort, so open-ended prompts return vague
   results.
-- **Length-capped** — state a maximum report length. Agents that return long reports consume
-  the context that delegating them was meant to save.
+- **Length-capped** — state a report length, at most 20 lines. Agents that return long reports
+  consume the context that delegating them was meant to save.
 
 Ask agents for file paths, existing patterns and reusable utilities. Do not ask them to make
 design decisions or judgement calls.
@@ -483,15 +483,28 @@ anything left implicit is left wrong:
 - The rule files of step 4, by path. A subagent starts in its own context, so the step 4 read
   does not carry into it.
 - What is out of bounds: every file no Files entry names, `git`, `gh`, and `plans/<slug>.md`.
-- A report cap, and what the report must state — the files changed, what changed in each, and
-  anything left undone.
+- The absolute path of an overflow file under the session scratchpad directory, for verbatim
+  output the report cannot carry.
+- The report contract: at most 15 lines; the verdict first; then only what `git` cannot show:
+  work left undone, work that could not be done as specified, deviations and their reasons,
+  material gaps needing the user's decision, and verification steps still failing. No file list
+  and no file-by-file description of the change, because this session reads
+  `git status --short` and the diff.
 
 This session keeps the branch, the verification, the commits, the pull request and every edit to
 the plan file.
 
 Verify in step 6 against the plan, never against the agent's report: a report is a claim about the
-work, not the work. Where the work fails verification, fix it in this session and record that in
-the phase's `Notes`. Do not re-delegate to a higher band — the band is a decision the user
+work, not the work. A failed verification goes back to the same agent with `SendMessage`,
+addressed by the id the `Agent` call returned. A completed subagent resumes without a new `Agent`
+invocation and keeps the tool set and prompt cache of its first run. Load `SendMessage` with
+`ToolSearch` (`select:SendMessage`) at that point, because a resumed session never ran step 1.
+
+A resumed subagent runs in the background, so the turn may end at the `SendMessage` call with
+`Status: in progress`, and the phase closes when the task notification arrives. One round trip
+only: if the re-run fails again, the turn ends with the verbatim failure reported, nothing further
+committed and `Status: in progress`. Record the round trip in the phase's `Notes`. Never start a
+second agent for the repair. Do not re-delegate to a higher band — the band is a decision the user
 approved, and raising it silently hides what it got wrong.
 
 The plan file is committed by the phase that writes it, and does not count toward the ten changed

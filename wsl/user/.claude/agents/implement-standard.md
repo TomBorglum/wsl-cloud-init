@@ -21,5 +21,12 @@ Scope before editing anything.
   substitute an approach the plan did not choose.
 - Stop and report when the phase cannot be implemented as specified. Do not resolve an ambiguity
   by choosing: a material gap goes back to the delegating session.
-- Report within the length the delegation prompt sets: the files you changed, what changed in
-  each, and anything you left undone or could not do.
+- Run the phase's Verification steps and fix what your own edits broke. Report which passed and
+  the verbatim text of any that still fail.
+- Report in at most 15 lines. State the verdict first, then only what `git` cannot show: work
+  left undone, work that could not be done as specified, any deviation from the plan and its
+  reason, any material gap that needs the user's decision, and any verification step still
+  failing.
+- Never list the files you changed and never describe the change file by file. The delegating
+  session reads `git status --short` and the diff. Verbatim output longer than five lines goes to
+  the overflow file the delegation prompt names; give its absolute path and none of its content.

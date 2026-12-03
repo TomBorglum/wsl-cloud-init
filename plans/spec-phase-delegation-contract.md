@@ -139,7 +139,7 @@ Both phases author markdown only, so the authoring falls under
 - Branch: feat/spec-phase-delegation-contract-phase-1
 - PR: —
 - Scope: the four Phase 1 rows of Files. Verification steps 1 to 4
-- Notes: banded `standard`, not `complex`: the edits are enumerated above and confined to the delegation contract, and no permission surface is touched
+- Notes: banded `standard`, not `complex`: the edits are enumerated above and confined to the delegation contract, and no permission surface is touched. No repair round trip was needed; the delegating session removed one redundant phrase from step 5's cap bullet after verification passed
 
 ### Phase 2 — The complex band
 - Status: not started
