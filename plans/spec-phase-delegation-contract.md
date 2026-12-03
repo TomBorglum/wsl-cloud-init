@@ -130,14 +130,14 @@ Both phases author markdown only, so the authoring falls under
 ## Phases
 
 ### Phase 1 — Handoff contract
-- Status: in progress
+- Status: awaiting gate
 - Kind: feature
 - Deliverable: a delegated phase verifies itself and hands back a 15-line exceptions-only report, and a failed re-run returns to the same agent instead of the main session
 - Complexity: standard
 - Agent: implement-standard
 - Gate: PR
 - Branch: feat/spec-phase-delegation-contract-phase-1
-- PR: —
+- PR: #145 https://github.com/TomBorglum/wsl-cloud-init/pull/145
 - Scope: the four Phase 1 rows of Files. Verification steps 1 to 4
 - Notes: banded `standard`, not `complex`: the edits are enumerated above and confined to the delegation contract, and no permission surface is touched. No repair round trip was needed; the delegating session removed one redundant phrase from step 5's cap bullet after verification passed
 
