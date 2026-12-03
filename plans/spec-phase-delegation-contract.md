@@ -155,7 +155,7 @@ All three phases author markdown only, so the authoring falls under
 ## Phases
 
 ### Phase 1 — Handoff contract
-- Status: in progress
+- Status: awaiting gate
 - Kind: feature
 - Deliverable: a delegated phase verifies itself and hands back a 15-line exceptions-only report, and a failed re-run returns to the same agent instead of the main session
 - Complexity: standard
