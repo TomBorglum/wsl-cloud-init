@@ -497,14 +497,21 @@ the plan file.
 Verify in step 6 against the plan, never against the agent's report: a report is a claim about the
 work, not the work.
 
-A failed verification goes back to the same agent with `SendMessage`, addressed by the id the
-`Agent` call returned. A completed subagent resumes without a new `Agent` invocation and keeps the
-tool set and prompt cache of its first run. Load `SendMessage` with `ToolSearch`
-(`select:SendMessage`) at that point, because a resumed session never ran step 1. Record the round
-trip in the phase's `Notes`.
+An agent that reports a blocker, or a material gap it refused to resolve by choosing, has already
+answered. A message would ask it again, so the report goes straight to the question and
+re-specification at the stop below, as for a second failure.
 
-A resumed subagent runs in the background, so the turn may end at the `SendMessage` call with
-`Status: in progress`, and the phase closes when the task notification arrives.
+Only a disagreement gets a round trip: the agent claimed success and the step 6 verification
+failed. The failure goes back to the same agent with `SendMessage`, addressed by the id the `Agent`
+call returned. This is triage, not a retry. This session forwards the verbatim failure without
+diagnosing it, and the agent, which holds the files and the reasoning, either fixes it or reports
+the gap the contract already requires.
+
+A completed subagent resumes without a new `Agent` invocation and keeps the tool set and prompt
+cache of its first run. The files are already read, and a fresh delegation would make this session
+re-compose a fully prescriptive prompt, which is the cost delegation exists to avoid. Load
+`SendMessage` with `ToolSearch` (`select:SendMessage`) at that point, because a resumed session
+never ran step 1. Record the round trip in the phase's `Notes`.
 
 A phase gets one round trip, counting every verification failure rather than every failing step: a
 second failure of a different step is still a second failure. A second failure is a gap in the
