@@ -178,9 +178,6 @@ To resume, do all of this before touching anything:
 4. Do not call `EnterPlanMode`. The `Status` of the phase the session lands on decides the step:
    `not started` and `in progress` go to the selector in step 11, `awaiting gate` goes to step 12.
 
-Plan mode is wrong for a resumed plan twice over: the plan is already approved, and plan mode
-designates a fresh draft plan and permits edits to that file alone.
-
 ### 3. Enter plan mode
 
 Call `EnterPlanMode` unless the session is already in it; if it already is, continue in it rather
@@ -192,9 +189,7 @@ Never pre-approve `ExitPlanMode`, whether through an `allowed-tools` entry here 
 in settings. The plan-approval dialogue **is** `ExitPlanMode`'s permission prompt, so granting it
 replaces the plan review with a bare mode-switch confirmation and destroys the approval gate.
 
-This file carries no `allowed-tools` list, and must not gain one. Reads and read-only shell
-commands are already permitted inside plan mode, and Context7 is registered at user scope by
-`07-install-claude-code.sh`, so a list here grants nothing while still reading as load-bearing.
+This file carries no `allowed-tools` list, and must not gain one.
 
 ### 4. Confirm the request
 
@@ -317,9 +312,12 @@ Write to the draft plan, using these sections. The plan's first heading names th
 - **Files** — the critical files to create or modify, naming existing functions and utilities
   that should be reused, with their paths. For a pattern repeated across many files, describe
   it once and list a few representative paths.
-- **Verification** — how to test the change end to end, and the rule-file paths the phase's own
-  authoring falls under: `~/.claude/rules/authored-documents.md` for markdown,
-  `~/.claude/rules/code-comments.md` for code.
+- **Verification** — one numbered step per check. Each step is a command, what passing looks
+  like, and the command's output against the unchanged tree. At most once per phase, a step is
+  instead a check labelled `Judgement:` that names the sections or line ranges it reads and what
+  must hold in each. Also the rule-file paths the phase's own authoring falls under:
+  `~/.claude/rules/authored-documents.md` for markdown, `~/.claude/rules/code-comments.md` for
+  code.
 - **Phases** — one block per phase, in the format below. A single-phase plan still carries one.
 - **Out of scope** — what this deliberately does not cover.
 - **Open questions** — anything left unresolved, if any.
@@ -359,6 +357,11 @@ assembled approach **as a whole** — its architecture, its sequencing, its fit 
 of the tools involved — rather than re-checking pieces already researched in step 6. Revise the
 plan according to what comes back, and state plainly what the review checked and what it changed.
 
+Run every Verification command against the unchanged tree and record its output in the step. The
+commands are read-only, so plan mode permits them. A command that errors, or that already reports
+the post-change result, is wrong and is fixed before approval: a check first run at the gate is a
+check the phase was never held to.
+
 If the review surfaces a new ambiguity, return to step 7 and ask about it. Never resolve a review
 finding by assumption, and never suppress a finding to avoid another question.
 
@@ -389,7 +392,8 @@ A phase closes in this order, whatever its gate:
    gate: report the numbered steps and continue to item 8 in the same turn. Nothing in the pull
    request depends on the steps having been performed: item 8 has it carrying the plan alone and
    the plan holds the numbered steps. Items 6 and 7 do not apply to it.
-6. Run the phase's verification steps.
+6. Run each of the phase's verification steps and compare it against the output step 10
+   recorded. Read only what a judgement check names.
 7. Count the changed files, the plan file excluded, and re-read the phase's `Deliverable`. A
    `feature` phase over ten changed files, or one whose deliverable no longer stands on its own,
    stops here under **A feature phase stays thin**: record the count in `Notes`, propose a
