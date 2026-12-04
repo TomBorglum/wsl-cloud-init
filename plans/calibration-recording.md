@@ -134,16 +134,20 @@ post-phase-1 tree, which does not exist while this plan is being written:
 ## Phases
 
 ### Phase 1 — Move the bands to a reference file
-- Status: in progress
+- Status: awaiting gate
 - Kind: uniform
 - Deliverable: the skill body is back under its line cap with room to grow, and the band definitions are read from a reference file at the step that bands a phase
 - Complexity: mechanical — the move is enumerated, its replacement text is given, and no design judgement is left
 - Agent: implement-mechanical
 - Gate: PR
 - Branch: feat/calibration-recording-phase-1
-- PR: —
+- PR: #152 https://github.com/TomBorglum/wsl-cloud-init/pull/152
 - Scope: The Phase 1 section of Approach. Verification steps 1 to 8 cover it.
-- Notes: —
+- Notes: One round trip. The subagent stopped before editing rather than guessing: a
+  column-width self-check in the delegation prompt would have failed on the three table
+  rows, which are 122 to 142 columns in the file today. Markdown table rows are not
+  wrapped, so the rows stay verbatim and the check skips table lines. The defect was in
+  the delegation prompt, not in this plan. Two changed files, the plan excluded.
 
 ### Phase 2 — Record and consult the calibration table
 - Status: not started
