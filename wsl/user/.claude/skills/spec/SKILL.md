@@ -204,7 +204,8 @@ To resume, do all of this before touching anything:
 2. Run `git log --oneline -15` and `git status --short`.
 3. State which phase is next, what its gate is, what implements it, and what the plan's `Status`
    fields say.
-4. Do not call `EnterPlanMode`. Go to step 12.
+4. Do not call `EnterPlanMode`. The `Status` of the phase the session lands on decides the step:
+   `not started` and `in progress` go to the selector in step 11, `awaiting gate` goes to step 12.
 
 Plan mode is wrong for a resumed plan twice over: the plan is already approved, and plan mode
 designates a fresh plan file and permits edits to that file alone, which would leave the resumed
@@ -426,15 +427,18 @@ State plainly what the review checked and what it changed.
 
 ### 11. Implement one phase on approval
 
-Call `ExitPlanMode`.
+Call `ExitPlanMode`. A session resumed under step 2 skips this call and starts at the selector
+below, because it never entered plan mode.
 
 If the user approves, begin implementing in the same turn. Do not ask whether to start and do
 not restate the plan back: approval already said yes, so an offer to build it only costs the
 user another turn.
 
-Implement the first phase whose `Status` is `not started`, and only that phase. The work follows
-the Approach and Files sections in the order the phase's Scope names, whether this session does it
-or an agent does, and the plan's Verification section is what judges it.
+Take the first phase whose `Status` is not `awaiting gate`, and branch on what it carries. At
+`not started`, implement that phase and only that phase. The work follows the Approach and Files
+sections in the order the phase's Scope names, and the plan's Verification section is what judges
+it. At `in progress` the phase is not implemented in this session: it goes to **A parked phase**,
+after **Delegating the implementation**.
 
 A phase closes in this order, whatever its gate:
 
@@ -450,14 +454,17 @@ A phase closes in this order, whatever its gate:
    code, both where the phase writes both. A path-scoped rule otherwise reaches the context
    window no earlier than the first `Write`, by which point that file's prose is composed.
 5. A PR gate: delegate the implementation of the phase, as the next section sets out. A runbook
-   gate: report the numbered steps, report the phase at `in progress`, end the turn, and resume at
-   step 8 when the user confirms the steps are done. Steps 6 and 7 do not apply to it, and it
+   gate: report the numbered steps and continue to step 8 in the same turn. Nothing in the pull
+   request depends on the steps having been performed, because step 8 has it carrying the plan
+   alone and the plan holds the numbered steps. Steps 6 and 7 do not apply to it, and it
    implements nothing.
 6. Run the phase's verification steps.
 7. Count the changed files, the plan file excluded, and re-read the phase's `Deliverable`. A
    `feature` phase over ten changed files, or one whose deliverable no longer stands on its own,
    stops here under **A feature phase stays thin**: record the count in `Notes`, propose a
-   narrower boundary, and end the turn with nothing further committed and `Status: in progress`.
+   narrower boundary and write it into `Notes` beside the count, in enough detail to act on in a
+   session that no longer holds the report, commit the plan alone and push, and end the turn with
+   none of the phase's work committed and `Status: in progress`.
 8. Commit the work, push, and open the pull request with `gh pr create`. A runbook phase has no
    work to commit, and its pull request carries the plan alone.
 9. Write `Status: awaiting gate` and the PR number and URL into the phase block, commit the plan,
@@ -519,8 +526,12 @@ plan, not in the agent, and this session does not implement the repair, because 
 its job and implementation is not. The loop is implement, verify, repair once, re-specify,
 re-delegate. At that stop:
 
-- The turn ends with the verbatim failure reported, nothing further committed and
+- The turn ends with the verbatim failure reported, none of the phase's work committed and
   `Status: in progress`.
+- This session writes the gap, as a question, and the verbatim text of the failing verification
+  step into the phase's `Notes`, beside the round trip, then commits the plan alone and pushes. A
+  cleared session no longer holds the report, so a question left only there, or only in the working
+  tree, cannot be put to the user.
 - The working tree stays dirty. The failing edits are the evidence for what went wrong, and
   discarding them destroys it.
 - The gap goes to the user as a question under **Never assume**. The answer is written into the
@@ -542,6 +553,24 @@ If the user rejects the plan or asks for changes, return to the step the feedbac
 step 7 for a question it reopens, step 8 for the phase boundaries, step 9 for the plan's
 wording — and reach the gate again.
 
+#### A parked phase
+
+A phase at `in progress` stopped inside step 3's window. Three things produce one: step 7's
+thin-phase check, the repair stop, and a session that died between steps 3 and 9. A runbook phase
+is never found at this status.
+
+- Report it as `Phase <n> of <total> — <name>: in progress`, with `git status --short` and
+  `git log --oneline` on the phase's branch.
+- Put the question the stop recorded in the phase's `Notes` to the user, under **Never assume**,
+  with the substance the `Notes` carry rather than a bare request for instructions.
+- Where the `Notes` record no question, the session died mid-phase. Say so, and delegate the phase
+  afresh at its band on the existing working tree, which is the dirty-tree behaviour the repair
+  stop already prescribes.
+- Write the answer into the plan, then resume at step 4 of the closing order and delegate the
+  phase afresh at its band.
+- `Status` is not rewritten. It was written at step 3 and the phase never left step 3's window.
+- This session never implements the phase. Specification is its job and implementation is not.
+
 ### 12. Advance through the gates
 
 Entered when the user reports a merge done, whether in the implementing session or a resumed one.
@@ -558,9 +587,9 @@ Never take the report at face value.
    merge commit. A squash merge replays the branch as one new commit, so a merged PR fails both
    checks. `state` is the only strategy-independent signal.
 
-A runbook phase reaches this step the same way, through the pull request step 11 opens once the
-user confirms the steps. The confirmation is taken at face value for the steps themselves, because
-the user performed them; the merge is not.
+A runbook phase reaches this step the same way, through the pull request step 11 opens. The merge
+is the confirmation that the steps ran, and the `gh pr view` call of item 1 verifies it like any
+other phase's.
 
 When the last phase's merge is verified, report it as
 `Phase <total> of <total> — <name>: complete`, say that no phase follows, and stop.

@@ -95,6 +95,28 @@ main session keeps only the conversation, the plan, the branch, the gate and the
 - **The three agent files stay near-duplicates.** Agent frontmatter has no include mechanism, and
   a shared rule file would add a path dependency and a read to every delegation to save twenty
   lines.
+- **A runbook phase opens its pull request at once.** Nothing in that pull request depends on the
+  steps having been performed: step 8 already states it carries the plan alone, and the plan holds
+  the numbered steps. So the phase reports its steps and opens the pull request in the same turn,
+  then rests at `awaiting gate`. The merge becomes the single confirmation that the steps ran, and
+  it is verified with `gh pr view` rather than taken at face value. A runbook phase can then never
+  be found at `in progress`, which removes one of the four producers of a resting `in progress`.
+- **Each stop writes its own question into the plan.** A stop that ends a turn at `in progress`
+  previously left its substance in that turn's report alone — the proposed narrower boundary, or
+  the gap and the verbatim failure — so a cleared session could ask only what the stop was waiting
+  on. The phase-block format claims the opposite: a resumed session "reads this block cold and
+  decides from it alone". Each stop therefore writes the question into the phase's `Notes`, with
+  enough substance to answer without the lost report.
+- **One rule covers every parked phase.** The three remaining producers — step 7's thin-phase
+  stop, the repair stop, and a session that died between steps 3 and 9 — all mean a PR phase owes
+  the user an answer. The resumed session reports the phase and its branch state, puts the plan's
+  recorded question to the user, writes the answer into the plan, and resumes at step 4. It never
+  implements the phase, because specification is its job and implementation is not.
+- **No new field and no new `Status` value.** `Notes` already exists and both stops already write
+  to it. A fourth `Status` value would name that a phase stopped, where `awaiting gate` shows the
+  skill prefers naming what a phase waits for.
+- **A phase at `in progress` keeps that status through the resume.** It was written at step 3 and
+  the phase never left step 3's window, so there is nothing to write.
 - **The repository is the source of truth.** `wsl/distros/ubuntu/scripts/07-install-claude-code.sh`
   lines 42-44 copy `wsl/user/.claude/{skills,agents,rules}` into `~/.claude/` at provision time, so
   the installed skill in this session predates commits `ef10afd` and `04f5630`. Edits land in the
@@ -140,7 +162,10 @@ statements that still route a phase to the main session are removed.
 
 | Path | Change |
 | --- | --- |
-| `wsl/user/.claude/skills/spec/SKILL.md` | Step 11's selector currently reads `Implement the first phase whose `Status` is `not started`, and only that phase`, and step 12 advances a phase at `awaiting gate`. A phase at `in progress` matches neither, and two places produce one: step 7's thin-phase stop and the repair stop of phase 1. Define how a session resumes a phase at `in progress`, covering both producers, and name it in step 2's resume path so a cleared session reads its next action from the phase block alone |
+| `wsl/user/.claude/skills/spec/SKILL.md`, step 5 and step 12 | A runbook gate no longer rests at `in progress`. Step 5's runbook clause reports the numbered steps and continues to step 8 in the same turn; steps 6 and 7 still do not apply to it, while step 4's rule-file read still does, because a runbook phase authors the plan and the pull request body. Step 12's runbook paragraph drops `once the user confirms the steps` and the sentence beginning `The confirmation is taken at face value`: the merge is the confirmation, and `gh pr view` verifies it |
+| `wsl/user/.claude/skills/spec/SKILL.md`, step 7 and the repair stop | Each stop writes the question the user must answer into the phase's `Notes` before ending the turn, with enough substance to answer it in a session that no longer holds the report. Step 7 writes the proposed narrower boundary beside the file count it already records. The repair stop writes the gap as a question and the verbatim text of the failing verification step, beside the round trip it already records |
+| `wsl/user/.claude/skills/spec/SKILL.md`, step 11's opening and both stops (amendment) | Two defects the first delegation surfaced. Step 11 opens `Call `ExitPlanMode``, and step 2's new routing sends a resumed session there, which never entered plan mode and is forbidden to call it: that line carries the exception, and step 2 names the selector rather than the step. Both stops write a question into `Notes` under a bullet reading `nothing further committed`, so the question never reaches the remote: each stop commits the plan alone and pushes, as steps 3 and 9 already do, and the bullet says that none of the work is committed rather than nothing at all |
+| `wsl/user/.claude/skills/spec/SKILL.md`, step 11 and step 2 | Step 11's selector currently reads `Implement the first phase whose `Status` is `not started`, and only that phase`, and step 12 advances a phase at `awaiting gate`. A phase at `in progress` matches neither. The selector takes the first phase not at `awaiting gate`, implements it only at `not started`, and at `in progress` sends it to a new parked-phase rule: report it as `Phase <n> of <total> — <name>: in progress` with `git status --short` and `git log --oneline` on its branch, put the plan's recorded question to the user under **Never assume**, write the answer into the plan, and resume at step 4, delegating afresh at the phase's band. Where the plan records no question the session died mid-phase: say so and re-delegate at the band on the existing tree, which is the repair stop's own dirty-tree behaviour. The status is not rewritten. The phase is never implemented in this session. Step 2's resume path replaces `Go to step 12` with the status deciding it: `not started` and `in progress` go to step 11, `awaiting gate` to step 12 |
 
 ## Verification
 
@@ -160,6 +185,18 @@ All three phases author markdown only, so the authoring falls under
    `implement-standard.md`.
 6. `grep -n 'in progress' wsl/user/.claude/skills/spec/SKILL.md` shows, after phase 3, a rule that
    selects a phase at that status. Before phase 3 it shows only the writers of the status.
+8. `grep -n 'confirms the steps' wsl/user/.claude/skills/spec/SKILL.md` and
+   `grep -n 'taken at face value' wsl/user/.claude/skills/spec/SKILL.md` both return nothing after
+   phase 3: no clause makes a runbook phase wait for the user's confirmation before its pull
+   request opens. Do not grep the bare string `face value`, which also matches step 12's
+   pre-existing `Never take the report at face value`.
+10. `grep -n 'ExitPlanMode' wsl/user/.claude/skills/spec/SKILL.md` shows the step 11 call carrying
+    the exception for a resumed session.
+11. `grep -n 'commit the plan' wsl/user/.claude/skills/spec/SKILL.md` returns a line for step 3,
+    step 9, step 7's stop and the repair stop.
+9. Read step 2, step 5, step 7, step 11 and step 12 back in order and confirm each status a phase
+   can carry has exactly one rule that acts on it, and that no path leaves a phase at
+   `in progress` with no recorded question.
 7. End to end, performed by the user because it writes outside the repository: run the three `cp`
    commands of `wsl/distros/ubuntu/scripts/07-install-claude-code.sh` lines 42-46 against the
    working tree, start a fresh `claude` session, and confirm `/agents` lists `implement-complex`
@@ -192,16 +229,16 @@ All three phases author markdown only, so the authoring falls under
 - Notes: `implement-complex` cannot implement its own introduction — `~/.claude/agents/` is populated by `cp` at provision time, so the first phase able to use it is one planned after reprovisioning. No repair round trip was needed; the delegating session re-wrapped the `Agent` field paragraph to 100 columns after verification passed, because the longer value list pushed one line to 101. The agent's report listed its changed files, which its own contract forbids; the work is unaffected
 
 ### Phase 3 — The parked phase
-- Status: not started
+- Status: awaiting gate
 - Kind: feature
-- Deliverable: a session resumed on a phase at `Status: in progress` reads its next action from the phase block, instead of matching neither step 11's selector nor step 12's gate
+- Deliverable: a session resumed on a phase at `Status: in progress` reads its next action and the question it stopped on from the plan, instead of matching neither step 11's selector nor step 12's gate
 - Complexity: standard
 - Agent: implement-standard
 - Gate: PR
 - Branch: feat/spec-phase-delegation-contract-phase-3
-- PR: —
-- Scope: the one Phase 3 row of Files. Verification steps 1 and 7
-- Notes: this gap predates the plan. Step 7's thin-phase stop already produces an unselectable phase, and phase 1's repair stop adds a second producer. Kept out of phase 1 so that pull request stays inside its own deliverable
+- PR: #147 https://github.com/TomBorglum/wsl-cloud-init/pull/147
+- Scope: the four Phase 3 rows of Files. Verification steps 1, 2, 6, 8, 9, 10 and 11
+- Notes: this gap predates the plan. Step 7's thin-phase stop already produces an unselectable phase, and phase 1's repair stop adds a second producer. Kept out of phase 1 so that pull request stays inside its own deliverable. Widened during specification from one Files row to three: the user settled that a runbook phase opens its pull request at once, which removes it as a producer, and that each stop writes its own question into the plan, without which a cleared session cannot ask a specific question. One round trip used: the first delegation implemented the three rows as specified and reported two defects in the specification — step 2 routing a resumed session into step 11's `ExitPlanMode` call, and the question written to `Notes` never being committed — plus one error in this plan's own Files row about step 4. The round trip carried the fixes and verification then passed; the delegating session changed one bullet from a noun phrase to the active voice afterwards
 
 ## Out of scope
 
