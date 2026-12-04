@@ -287,7 +287,8 @@ credential, running a migration against real data. Both gates close on a merged 
 a runbook's carries the plan alone.
 
 Each phase also carries a complexity band, which selects the model that implements it. Read
-`references/bands.md` and band the phase by it.
+`references/bands.md` and band the phase by it. Once `plans/calibration.md` holds ten rows, read
+it before banding; fewer rows are noise.
 
 ### 9. Write the plan
 
@@ -391,8 +392,9 @@ A phase closes in this order, whatever its gate:
    none of the phase's work committed and `Status: in progress`.
 8. Commit the work, push, and open the pull request with `gh pr create`. A runbook phase has no
    work to commit, and its pull request carries the plan alone.
-9. Write `Status: awaiting gate` and the PR number and URL into the phase block, commit the plan,
-   and push.
+9. Write `Status: awaiting gate` and the PR number and URL into the phase block, append the
+   phase's row to `plans/calibration.md` (a runbook phase appends none), commit both with the plan
+   in one commit, and push.
 10. Report under the heading `Phase <n> of <total> — <name>: awaiting gate`, give the PR number
     and URL and the count of changed files, state what passed and what did not in the phase's
     verification, and end the turn.
