@@ -162,8 +162,9 @@ statements that still route a phase to the main session are removed.
 
 | Path | Change |
 | --- | --- |
-| `wsl/user/.claude/skills/spec/SKILL.md`, step 5 and step 12 | A runbook gate no longer rests at `in progress`. Step 5's runbook clause reports the numbered steps and continues to step 8 in the same turn; steps 4, 6 and 7 still do not apply to it. Step 12's runbook paragraph drops `once the user confirms the steps` and the sentence beginning `The confirmation is taken at face value`: the merge is the confirmation, and `gh pr view` verifies it |
+| `wsl/user/.claude/skills/spec/SKILL.md`, step 5 and step 12 | A runbook gate no longer rests at `in progress`. Step 5's runbook clause reports the numbered steps and continues to step 8 in the same turn; steps 6 and 7 still do not apply to it, while step 4's rule-file read still does, because a runbook phase authors the plan and the pull request body. Step 12's runbook paragraph drops `once the user confirms the steps` and the sentence beginning `The confirmation is taken at face value`: the merge is the confirmation, and `gh pr view` verifies it |
 | `wsl/user/.claude/skills/spec/SKILL.md`, step 7 and the repair stop | Each stop writes the question the user must answer into the phase's `Notes` before ending the turn, with enough substance to answer it in a session that no longer holds the report. Step 7 writes the proposed narrower boundary beside the file count it already records. The repair stop writes the gap as a question and the verbatim text of the failing verification step, beside the round trip it already records |
+| `wsl/user/.claude/skills/spec/SKILL.md`, step 11's opening and both stops (amendment) | Two defects the first delegation surfaced. Step 11 opens `Call `ExitPlanMode``, and step 2's new routing sends a resumed session there, which never entered plan mode and is forbidden to call it: that line carries the exception, and step 2 names the selector rather than the step. Both stops write a question into `Notes` under a bullet reading `nothing further committed`, so the question never reaches the remote: each stop commits the plan alone and pushes, as steps 3 and 9 already do, and the bullet says that none of the work is committed rather than nothing at all |
 | `wsl/user/.claude/skills/spec/SKILL.md`, step 11 and step 2 | Step 11's selector currently reads `Implement the first phase whose `Status` is `not started`, and only that phase`, and step 12 advances a phase at `awaiting gate`. A phase at `in progress` matches neither. The selector takes the first phase not at `awaiting gate`, implements it only at `not started`, and at `in progress` sends it to a new parked-phase rule: report it as `Phase <n> of <total> — <name>: in progress` with `git status --short` and `git log --oneline` on its branch, put the plan's recorded question to the user under **Never assume**, write the answer into the plan, and resume at step 4, delegating afresh at the phase's band. Where the plan records no question the session died mid-phase: say so and re-delegate at the band on the existing tree, which is the repair stop's own dirty-tree behaviour. The status is not rewritten. The phase is never implemented in this session. Step 2's resume path replaces `Go to step 12` with the status deciding it: `not started` and `in progress` go to step 11, `awaiting gate` to step 12 |
 
 ## Verification
@@ -184,9 +185,15 @@ All three phases author markdown only, so the authoring falls under
    `implement-standard.md`.
 6. `grep -n 'in progress' wsl/user/.claude/skills/spec/SKILL.md` shows, after phase 3, a rule that
    selects a phase at that status. Before phase 3 it shows only the writers of the status.
-8. `grep -n 'confirms the steps\|face value' wsl/user/.claude/skills/spec/SKILL.md` returns
-   nothing after phase 3: no clause makes a runbook phase wait for the user's confirmation before
-   its pull request opens.
+8. `grep -n 'confirms the steps' wsl/user/.claude/skills/spec/SKILL.md` and
+   `grep -n 'taken at face value' wsl/user/.claude/skills/spec/SKILL.md` both return nothing after
+   phase 3: no clause makes a runbook phase wait for the user's confirmation before its pull
+   request opens. Do not grep the bare string `face value`, which also matches step 12's
+   pre-existing `Never take the report at face value`.
+10. `grep -n 'ExitPlanMode' wsl/user/.claude/skills/spec/SKILL.md` shows the step 11 call carrying
+    the exception for a resumed session.
+11. `grep -n 'commit the plan' wsl/user/.claude/skills/spec/SKILL.md` returns a line for step 3,
+    step 9, step 7's stop and the repair stop.
 9. Read step 2, step 5, step 7, step 11 and step 12 back in order and confirm each status a phase
    can carry has exactly one rule that acts on it, and that no path leaves a phase at
    `in progress` with no recorded question.
@@ -230,8 +237,8 @@ All three phases author markdown only, so the authoring falls under
 - Gate: PR
 - Branch: feat/spec-phase-delegation-contract-phase-3
 - PR: —
-- Scope: the three Phase 3 rows of Files. Verification steps 1, 2, 6, 8 and 9
-- Notes: this gap predates the plan. Step 7's thin-phase stop already produces an unselectable phase, and phase 1's repair stop adds a second producer. Kept out of phase 1 so that pull request stays inside its own deliverable. Widened during specification from one Files row to three: the user settled that a runbook phase opens its pull request at once, which removes it as a producer, and that each stop writes its own question into the plan, without which a cleared session cannot ask a specific question
+- Scope: the four Phase 3 rows of Files. Verification steps 1, 2, 6, 8, 9, 10 and 11
+- Notes: this gap predates the plan. Step 7's thin-phase stop already produces an unselectable phase, and phase 1's repair stop adds a second producer. Kept out of phase 1 so that pull request stays inside its own deliverable. Widened during specification from one Files row to three: the user settled that a runbook phase opens its pull request at once, which removes it as a producer, and that each stop writes its own question into the plan, without which a cleared session cannot ask a specific question. One round trip used: the first delegation implemented the three rows as specified and reported two defects in the specification — step 2 routing a resumed session into step 11's `ExitPlanMode` call, and the question written to `Notes` never being committed — plus one error in this plan's own Files row about step 4. The round trip carries the fixes
 
 ## Out of scope
 
