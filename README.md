@@ -84,10 +84,10 @@ Three subagent definitions ship alongside them, in `~/.claude/agents/`:
 | `implement-mechanical` | Haiku 5.5, medium effort | A plan phase whose edits and pattern the plan enumerates |
 | `implement-standard` | Sonnet 5.5, high effort | A plan phase adding new logic to one area along an existing pattern |
 
-The two `implement-*` agents take one approved plan phase each, and leave the branch, the commits,
-the verification and the pull request to the session that delegated to them. Change a file's
-`model` and `effort` fields to move that tier; a subagent with no `model` field of its own runs
-on Haiku.
+The two `implement-*` agents take one approved plan phase each and run its verification steps.
+They leave the branch, the commits and the pull request to the session that delegated to them,
+which re-runs the verification and owns the gate. Change a file's `model` and `effort` fields to
+move that tier; a subagent with no `model` field of its own runs on Haiku.
 
 A `use sonarqube_mcp` direnv directive comes with it. It gives a project a read-only Sonar
 subagent that collects SonarQube Cloud issues on demand, without putting an MCP server in your
