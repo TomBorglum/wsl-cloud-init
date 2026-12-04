@@ -1,5 +1,15 @@
 # Changelog
 
+## [3.6.0](https://github.com/TomBorglum/wsl-cloud-init/compare/v3.5.0...v3.6.0) (2026-12-04)
+
+
+### Features
+
+* **spec:** cap a delegated phase's hand-back and close its repair loop ([#145](https://github.com/TomBorglum/wsl-cloud-init/issues/145)) ([ed26527](https://github.com/TomBorglum/wsl-cloud-init/commit/ed265271fd95dca0d93942660d3397fa2181f7b5))
+* **spec:** define the parked phase and settle the runbook gate ([#147](https://github.com/TomBorglum/wsl-cloud-init/issues/147)) ([b3a4b53](https://github.com/TomBorglum/wsl-cloud-init/commit/b3a4b53d7f88c3458fbacf576dc7a2b468fdce19))
+* **spec:** delegate a complex phase to implement-complex ([#146](https://github.com/TomBorglum/wsl-cloud-init/issues/146)) ([b9a5042](https://github.com/TomBorglum/wsl-cloud-init/commit/b9a5042eda09ff365b61209807d0f8c4abbdcb27))
+* **spec:** persist the plan in the repository under plans/ ([#143](https://github.com/TomBorglum/wsl-cloud-init/issues/143)) ([04f5630](https://github.com/TomBorglum/wsl-cloud-init/commit/04f5630826139cb24454e9dbe638c0ffbdd2e8fc))
+
 ## [3.5.0](https://github.com/TomBorglum/wsl-cloud-init/compare/v3.4.0...v3.5.0) (2026-12-01)
 
 
