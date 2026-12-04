@@ -193,8 +193,7 @@ This file carries no `allowed-tools` list, and must not gain one.
 
 ### 4. Confirm the request
 
-Restate the request in one or two sentences and confirm it before spending anything on research. A
-misread request caught here costs one turn instead of an entire exploration and interview cycle.
+Restate the request in one or two sentences and confirm it before spending anything on research.
 If the request arrived as a bare `/spec` with no argument, ask what feature to specify.
 
 ### 5. Delegate exploration
@@ -297,9 +296,10 @@ Each phase also carries a complexity band, which selects the model that implemen
 | `standard` | Adds new logic to one area along an existing pattern, with judgement in the wiring | `implement-standard` |
 | `complex` | Cuts across areas, touches a security or permission surface, or needs the plan's own reasoning to finish | `implement-complex` |
 
-Band the work, not its size: a long run of identical edits is mechanical, and a thirty-line change
-to a permission surface is complex. Where two bands both fit, take the higher one. A runbook phase
-implements nothing and carries no band.
+Band the work, not its size. `standard` is the default. `complex` is earned by naming which of its
+three triggers applies, `mechanical` by the plan having enumerated the edits; the phase block
+carries that clause on its `Complexity` field. A runbook phase implements nothing and carries no
+band.
 
 ### 9. Write the plan
 
@@ -344,7 +344,8 @@ branch is `docs/<slug>-phase-<n>`.
 
 `Status` is one of `not started`, `in progress`, `awaiting gate`. `Kind` is `feature` or
 `uniform`, from step 8. `Deliverable` is one sentence naming what works once the phase merges, and
-is what the gate is judged against. `Complexity` is one of the three bands from step 8. `Agent` is
+is what the gate is judged against. `Complexity` is one of the three bands from step 8, and a band
+other than `standard` is followed by an em dash and the clause that earns it. `Agent` is
 `implement-mechanical`, `implement-standard` or `implement-complex`, matching the band. Their
 spelling and the order of the fields are both fixed, because a resumed session reads this block
 cold and decides from it alone which phase runs next and what implements it. Keep the plan
@@ -457,10 +458,11 @@ verify, repair once, re-specify, re-delegate. At that stop:
   user.
 - The working tree stays dirty. The failing edits are the evidence for what went wrong.
 - The gap goes to the user as a question under **Never assume**. The answer is written into the
-  plan's Decisions, Approach or Files, and the phase is then delegated afresh at the same band.
+  plan's Decisions, Approach or Files, and the phase is then delegated afresh at the band the
+  answer settles.
 
-Never re-delegate to a higher band, at the repair or afterwards: the band is a decision the user
-approved, and raising it silently hides what it got wrong.
+Never raise the band without the user's approval, at the repair or afterwards: raising it silently
+hides what it got wrong, and a raise may be part of the question the repair stop puts to them.
 
 Never start a second subagent to work the same repair alongside the first. A dead id is a
 different case: `SendMessage` reaches a subagent only inside the session that spawned it, so a
@@ -488,7 +490,6 @@ stop, or a session that died between items 3 and 9. A runbook phase is never fou
 - Write the answer into the plan, then resume at item 4 of the closing order and delegate the
   phase afresh at its band.
 - `Status` is not rewritten. It was written at item 3 and the phase never left item 3's window.
-- This session never implements the phase. Specification is its job and implementation is not.
 
 ### 12. Advance through the gates
 
