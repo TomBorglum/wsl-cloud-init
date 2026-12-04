@@ -229,16 +229,16 @@ All three phases author markdown only, so the authoring falls under
 - Notes: `implement-complex` cannot implement its own introduction — `~/.claude/agents/` is populated by `cp` at provision time, so the first phase able to use it is one planned after reprovisioning. No repair round trip was needed; the delegating session re-wrapped the `Agent` field paragraph to 100 columns after verification passed, because the longer value list pushed one line to 101. The agent's report listed its changed files, which its own contract forbids; the work is unaffected
 
 ### Phase 3 — The parked phase
-- Status: in progress
+- Status: awaiting gate
 - Kind: feature
 - Deliverable: a session resumed on a phase at `Status: in progress` reads its next action and the question it stopped on from the plan, instead of matching neither step 11's selector nor step 12's gate
 - Complexity: standard
 - Agent: implement-standard
 - Gate: PR
 - Branch: feat/spec-phase-delegation-contract-phase-3
-- PR: —
+- PR: #147 https://github.com/TomBorglum/wsl-cloud-init/pull/147
 - Scope: the four Phase 3 rows of Files. Verification steps 1, 2, 6, 8, 9, 10 and 11
-- Notes: this gap predates the plan. Step 7's thin-phase stop already produces an unselectable phase, and phase 1's repair stop adds a second producer. Kept out of phase 1 so that pull request stays inside its own deliverable. Widened during specification from one Files row to three: the user settled that a runbook phase opens its pull request at once, which removes it as a producer, and that each stop writes its own question into the plan, without which a cleared session cannot ask a specific question. One round trip used: the first delegation implemented the three rows as specified and reported two defects in the specification — step 2 routing a resumed session into step 11's `ExitPlanMode` call, and the question written to `Notes` never being committed — plus one error in this plan's own Files row about step 4. The round trip carries the fixes
+- Notes: this gap predates the plan. Step 7's thin-phase stop already produces an unselectable phase, and phase 1's repair stop adds a second producer. Kept out of phase 1 so that pull request stays inside its own deliverable. Widened during specification from one Files row to three: the user settled that a runbook phase opens its pull request at once, which removes it as a producer, and that each stop writes its own question into the plan, without which a cleared session cannot ask a specific question. One round trip used: the first delegation implemented the three rows as specified and reported two defects in the specification — step 2 routing a resumed session into step 11's `ExitPlanMode` call, and the question written to `Notes` never being committed — plus one error in this plan's own Files row about step 4. The round trip carried the fixes and verification then passed; the delegating session changed one bullet from a noun phrase to the active voice afterwards
 
 ## Out of scope
 
