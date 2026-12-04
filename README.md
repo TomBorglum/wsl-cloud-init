@@ -76,15 +76,16 @@ Two skills come bundled, both invoked explicitly and never on Claude's own initi
   pushed at the start of every phase, so a merged pull request carries the plan that produced it
   and reprovisioning the instance loses no plan.
 
-Three subagent definitions ship alongside them, in `~/.claude/agents/`:
+Four subagent definitions ship alongside them, in `~/.claude/agents/`:
 
 | Agent | Runs on | For |
 | --- | --- | --- |
 | `Explore` | Haiku 5.5, low effort | Codebase search. Overrides the built-in, which otherwise runs on the main session's model |
 | `implement-mechanical` | Haiku 5.5, medium effort | A plan phase whose edits and pattern the plan enumerates |
 | `implement-standard` | Sonnet 5.5, high effort | A plan phase adding new logic to one area along an existing pattern |
+| `implement-complex` | Opus 5, high effort | A plan phase that cuts across areas, touches a security or permission surface, or needs the plan's own reasoning to finish |
 
-The two `implement-*` agents take one approved plan phase each and run its verification steps.
+The three `implement-*` agents take one approved plan phase each and run its verification steps.
 They leave the branch, the commits and the pull request to the session that delegated to them,
 which re-runs the verification and owns the gate. Change a file's `model` and `effort` fields to
 move that tier; a subagent with no `model` field of its own runs on Haiku.

@@ -354,7 +354,7 @@ Each phase also carries a complexity band:
 | --- | --- | --- |
 | `mechanical` | Follows a pattern the plan states, with the edits enumerated and no design judgement left | `implement-mechanical` |
 | `standard` | Adds new logic to one area along an existing pattern, with judgement in the wiring | `implement-standard` |
-| `complex` | Cuts across areas, touches a security or permission surface, or needs the plan's own reasoning to finish | the main session |
+| `complex` | Cuts across areas, touches a security or permission surface, or needs the plan's own reasoning to finish | `implement-complex` |
 
 Band the work, not its size: a long run of identical edits is mechanical, and a thirty-line change
 to a permission surface is complex. Where two bands both fit, take the higher one.
@@ -401,13 +401,13 @@ A runbook phase block adds `Steps`, a numbered list of what the user performs, k
 `Deliverable`, `Branch` and `PR`, and carries `—` for `Kind`, `Complexity` and `Agent`. Its
 branch is `docs/<slug>-phase-<n>`.
 
-`Status` is one of `not started`, `in progress`, `awaiting gate`. `Kind` is
-`feature` or `uniform`, from step 8. `Deliverable` is one sentence naming what works once the
-phase merges, and is what the gate is judged against. `Complexity` is one of the three bands
-from step 8. `Agent` is `implement-mechanical`, `implement-standard` or `main session`, matching
-the band. Their spelling and the order of the fields are both fixed, and
-the state is written as fields rather than prose, because a resumed session reads this block cold
-and decides from it alone which phase runs next and what implements it.
+`Status` is one of `not started`, `in progress`, `awaiting gate`. `Kind` is `feature` or
+`uniform`, from step 8. `Deliverable` is one sentence naming what works once the phase merges, and
+is what the gate is judged against. `Complexity` is one of the three bands from step 8. `Agent` is
+`implement-mechanical`, `implement-standard` or `implement-complex`, matching the band. Their
+spelling and the order of the fields are both fixed, and the state is written as fields rather than
+prose, because a resumed session reads this block cold and decides from it alone which phase runs
+next and what implements it.
 
 Keep it scannable but detailed enough to execute without re-deriving the research.
 
@@ -449,10 +449,10 @@ A phase closes in this order, whatever its gate:
    `~/.claude/rules/authored-documents.md` for markdown, `~/.claude/rules/code-comments.md` for
    code, both where the phase writes both. A path-scoped rule otherwise reaches the context
    window no earlier than the first `Write`, by which point that file's prose is composed.
-5. A PR gate: implement the phase, by delegation or in the main session, as the next section sets
-   out. A runbook gate: report the numbered steps, report the phase at `in progress`, end the
-   turn, and resume at step 8 when the user confirms the steps are done. Steps 6 and 7 do not
-   apply to it, and it implements nothing.
+5. A PR gate: delegate the implementation of the phase, as the next section sets out. A runbook
+   gate: report the numbered steps, report the phase at `in progress`, end the turn, and resume at
+   step 8 when the user confirms the steps are done. Steps 6 and 7 do not apply to it, and it
+   implements nothing.
 6. Run the phase's verification steps.
 7. Count the changed files, the plan file excluded, and re-read the phase's `Deliverable`. A
    `feature` phase over ten changed files, or one whose deliverable no longer stands on its own,
@@ -470,8 +470,8 @@ Never merge the pull request. The merge is the user's act and it is what the gat
 
 #### Delegating the implementation
 
-`Agent: main session` implements in place. Any other value delegates the edits of step 5, and only
-those, to the agent the field names. Name that agent in the `Agent` call: the band alone already
+Every PR phase delegates the edits of step 5, and only those, to the agent its `Agent` field names.
+This session implements nothing. Name that agent in the `Agent` call: the band alone already
 attracts the right one, so naming it is what makes the choice certain rather than likely.
 
 Give the agent a fully prescriptive prompt. It starts with no plan and no conversation, so
