@@ -12,8 +12,9 @@ Written before any row exists, so the table is read against a stated test.
 - Round trips clustering in one band: that band's trigger is mis-set.
 - The band predicting cost, with round trips spread evenly: the split works and stands.
 
-Read the table before banding once it holds ten rows. Below ten rows, banding on it is banding on
-noise.
+Nothing reads this table automatically. It is reviewed when asked, against the rule above, and
+the change the rule names is then specified as its own plan. Rows spread across all three bands
+are what the rule needs; rows from one band answer nothing, however many there are.
 
 ## Table
 

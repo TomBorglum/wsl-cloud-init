@@ -287,8 +287,7 @@ credential, running a migration against real data. Both gates close on a merged 
 a runbook's carries the plan alone.
 
 Each phase also carries a complexity band, which selects the model that implements it. Read
-`references/bands.md` and band the phase by it. Once `plans/calibration.md` holds ten rows, read
-it before banding; fewer rows are noise.
+`references/bands.md` and band the phase by it.
 
 ### 9. Write the plan
 
