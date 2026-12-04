@@ -117,7 +117,9 @@ Phase 1, every command run against the unchanged tree with its output recorded:
 Phase 2. Steps 9 and 10 are captured when phase 2 opens, because their unchanged tree is the
 post-phase-1 tree, which does not exist while this plan is being written:
 
-9. `grep -cF 'plans/calibration.md' SKILL.md` — 1. Baseline captured at phase 2 open: 0.
+9. `grep -cF 'plans/calibration.md' SKILL.md` — 2: item 9 appends to the table and the step 8
+   pointer says to read it, so Approach items 2 and 3 each name the path once. Baseline
+   captured at phase 2 open: 0. Written as 1 at plan time, which miscounted the Approach.
 10. `grep -cF 'ten rows' SKILL.md` — 1, the consult rule. Baseline captured at phase 2 open: 0.
 11. From the repository root, `head -20 plans/calibration.md` shows the decision rule and a table
     header carrying all six columns, and `grep -c '^|' plans/calibration.md` returns 2, the header
@@ -148,16 +150,20 @@ post-phase-1 tree, which does not exist while this plan is being written:
   the delegation prompt, not in this plan. Two changed files, the plan excluded.
 
 ### Phase 2 — Record and consult the calibration table
-- Status: in progress
+- Status: awaiting gate
 - Kind: feature
 - Deliverable: every delegated phase appends its band, its earning clause and its cost to one table, and banding reads that table once it holds ten rows
 - Complexity: standard
 - Agent: implement-standard
 - Gate: PR
 - Branch: feat/calibration-recording-phase-2
-- PR: —
+- PR: #153 https://github.com/TomBorglum/wsl-cloud-init/pull/153
 - Scope: The Phase 2 section of Approach, items 1 to 3. Verification steps 9 to 13 cover it.
-- Notes: —
+- Notes: No round trips. Verification step 9 expected 1 occurrence of `plans/calibration.md`
+  in `SKILL.md` and the tree has 2, because Approach items 2 and 3 each name the path; the
+  expectation miscounted the Approach and is corrected above. Two changed files, the plan
+  excluded. The table ships empty: this phase's verification requires no data rows, so the
+  first row lands on the next delegated phase.
 
 ## Out of scope
 
