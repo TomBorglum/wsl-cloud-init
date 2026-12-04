@@ -27,9 +27,13 @@ table, and banding consults that table once it holds enough rows to read.
   tokens, round trips and whether verification passed on the first run, which are the outcome; and
   changed files as the size control. Delegated tokens come from the subagent's completion
   notification; where it carries no figure the cell reads `unknown` rather than an estimate.
-- **Step 8 consults the table once it holds ten rows.** The record needs a caller from the day it
-  exists, which is the skill's own rule, and below ten rows banding on it would be banding on
-  noise.
+- **Nothing in the skill consults the table.** Reversed at phase 2's gate, after the rule was
+  written and before it merged. The rule said to read the table before banding once it held ten
+  rows, but never said what to conclude from it, so it would have spent context at every banding
+  for an unspecified benefit. "The record needs a caller from the day it exists" was the original
+  reason and it was a design smell: a consumer added so the table would not be write-only, not
+  because the consumer did anything. The consumer is the review session, which reads the file
+  directly.
 - **The decision rule goes in `plans/calibration.md`'s header, written before any data exists**, so
   the table is read against a stated test rather than interpreted after the fact: round trips near
   zero across most rows with cost tracking file count rather than band means the bands are not
@@ -70,8 +74,8 @@ read is instructed.
 1. Create `plans/calibration.md`: a header stating what the table is for and the decision rule
    above, then a markdown table with the six columns and no rows.
 2. Item 9 of step 11's closing order also appends the phase's row and commits it with the plan.
-3. The pointer written in phase 1 gains the rule that the table is read before banding once it
-   holds ten rows.
+3. The pointer written in phase 1 is left as phase 1 wrote it. Item 3 originally added a
+   consult rule to it; see Decisions.
 
 Write in the skill's register: the rule, then at most one clause of rationale where the rationale
 is what makes it followed.
@@ -117,10 +121,10 @@ Phase 1, every command run against the unchanged tree with its output recorded:
 Phase 2. Steps 9 and 10 are captured when phase 2 opens, because their unchanged tree is the
 post-phase-1 tree, which does not exist while this plan is being written:
 
-9. `grep -cF 'plans/calibration.md' SKILL.md` — 1. Baseline captured at phase 2 open; 0 at the
-   time of writing.
-10. `grep -cF 'ten rows' SKILL.md` — 1, the consult rule. Baseline captured at phase 2 open; 0 at
-    the time of writing.
+9. `grep -cF 'plans/calibration.md' SKILL.md` — 1, in item 9, the only place the skill names the
+   table. Baseline captured at phase 2 open: 0.
+10. `grep -cF 'ten rows' SKILL.md` — 0: no consult rule ships, per Decisions. Baseline captured at
+    phase 2 open: 0, so this step holds either way and is kept for the record.
 11. From the repository root, `head -20 plans/calibration.md` shows the decision rule and a table
     header carrying all six columns, and `grep -c '^|' plans/calibration.md` returns 2, the header
     and its separator, with no data rows. Unchanged tree: no such file.
@@ -128,8 +132,8 @@ post-phase-1 tree, which does not exist while this plan is being written:
     and the new `plans/calibration.md`. Unchanged tree: no output.
 13. `Judgement:` read item 9 of step 11's closing order and the pointer region of step 8 — those
     two only. Each must hold: item 9 appends the row and commits it with the plan in one step;
-    every one of the six columns has a stated source; the ten-row threshold appears once; and
-    nothing instructs a runbook phase to append a row.
+    every one of the six columns has a stated source; no rule in `SKILL.md` instructs a read of
+    the table; and nothing instructs a runbook phase to append a row.
 
 ## Phases
 
@@ -150,21 +154,26 @@ post-phase-1 tree, which does not exist while this plan is being written:
   the delegation prompt, not in this plan. Two changed files, the plan excluded.
 
 ### Phase 2 — Record and consult the calibration table
-- Status: not started
+- Status: awaiting gate
 - Kind: feature
-- Deliverable: every delegated phase appends its band, its earning clause and its cost to one table, and banding reads that table once it holds ten rows
+- Deliverable: every delegated phase appends its band, its earning clause and its cost to one table, and the table carries the rule it will be judged against
 - Complexity: standard
 - Agent: implement-standard
 - Gate: PR
 - Branch: feat/calibration-recording-phase-2
-- PR: —
+- PR: #153 https://github.com/TomBorglum/wsl-cloud-init/pull/153
 - Scope: The Phase 2 section of Approach, items 1 to 3. Verification steps 9 to 13 cover it.
-- Notes: —
+- Notes: No round trips. The consult rule was written, verified and then dropped at this phase's
+  gate on the user's call: a rule that reads the table without saying what to conclude from it
+  spends context for nothing. Approach item 3 and the Decisions entry above record the reversal.
+  Two changed files, the plan excluded. The table ships empty: this phase's verification requires
+  no data rows, so the first row lands on the next delegated phase.
 
 ## Out of scope
 
-- Reading the table and acting on it. That is the review this recording exists to make possible,
-  and it happens once there are ten rows, against the decision rule the table's own header states.
+- Reading the table and acting on it. That is the review this recording exists to make possible.
+  It happens when the user asks for it, against the decision rule the table's own header states,
+  and the change that rule names is specified as its own plan.
 - The three `implement-*.md` agent files, and the `effort` each sets alongside its model. If the
   table says the bands do not earn their keep, that is the change it points to.
 - Backfilling rows for the five phases already merged. Their token figures are in this
