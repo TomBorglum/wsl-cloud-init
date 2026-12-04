@@ -180,7 +180,7 @@ All three phases author markdown only, so the authoring falls under
 - Notes: banded `standard`, not `complex`: the edits are enumerated above and confined to the delegation contract, and no permission surface is touched. No repair round trip was needed; the delegating session removed one redundant phrase from step 5's cap bullet after verification passed. Reopened from `awaiting gate` after review found the repair path's terminal case undefined: PR #145 is amended rather than followed up, because nothing is merged yet. Reopened a second time: review found the background-run sentence true of every delegation and stated nowhere else, and the round trip applied to a reported blocker the agent had already answered. No repair round trip was needed on either amendment; the delegating session split one dense paragraph after verification passed
 
 ### Phase 2 — The complex band
-- Status: not started
+- Status: in progress
 - Kind: feature
 - Deliverable: a `complex` phase is delegated to `implement-complex` on Opus 5, and no plan phase routes implementation to the main session
 - Complexity: standard
