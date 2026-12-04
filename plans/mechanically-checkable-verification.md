@@ -106,16 +106,16 @@ against the unchanged tree, captured before approval.
 ## Phases
 
 ### Phase 1 — Require a checkable Verification section
-- Status: in progress
+- Status: awaiting gate
 - Kind: feature
 - Deliverable: a plan written by `/spec` carries verification that runs as commands whose output was checked before approval, and any reading step states in advance what it reads
 - Complexity: standard
 - Agent: implement-standard
 - Gate: PR
 - Branch: feat/mechanically-checkable-verification-phase-1
-- PR: —
+- PR: #149 https://github.com/TomBorglum/wsl-cloud-init/pull/149
 - Scope: The four edits of the Approach section, in that order. Verification steps 1 to 9 cover it.
-- Notes: —
+- Notes: Two of the four donors covered the +9 lines; the parked-phase bullet and step 4's "one turn" clause are untouched.
 
 ## Out of scope
 
