@@ -87,7 +87,9 @@ The budget, by section, against the current 597-line body:
 
 The phase authors markdown only, so `~/.claude/rules/authored-documents.md` governs it.
 
-1. Body under the cap: `awk 'f;/^---$/{f=1}' SKILL.md | wc -l` after the second `---`, under 500.
+1. Body under the cap: `sed -n '15,$p' SKILL.md | wc -l`, under 500. The frontmatter is 14 lines,
+   and `awk 'f;/^---$/{f=1}' SKILL.md` counts from line 2 because it sets its flag at the opening
+   `---`, overstating the body by the frontmatter.
 2. Frontmatter byte-identical: `sed -n '1,14p'` matches `git show HEAD:...` for the same range.
 3. Every rule still present. Grep the file for each heading and each load-bearing string:
    `Never assume`, `(Recommended)`, `Agent(Explore)`, `Agent(Plan)`, `WebSearch`,
@@ -106,16 +108,16 @@ The phase authors markdown only, so `~/.claude/rules/authored-documents.md` gove
 ## Phases
 
 ### Phase 1 — Tighten the skill
-- Status: in progress
+- Status: awaiting gate
 - Kind: uniform
-- Deliverable: `/spec` loads a 450-line skill body that states every rule it already enforced, and no rule is stated twice
+- Deliverable: `/spec` loads a skill body under the 500-line cap that states every rule it already enforced, and no rule is stated twice
 - Complexity: complex
 - Agent: implement-complex
 - Gate: PR
 - Branch: feat/tighten-the-spec-skill-phase-1
 - Scope: Edit `wsl/user/.claude/skills/spec/SKILL.md` per the Approach table and the Decisions above. All six Verification steps cover it.
-- PR: —
-- Notes: Banded `complex` because every cut risks silently dropping an enforced rule, and the plan cannot enumerate each wording choice.
+- PR: #148 https://github.com/TomBorglum/wsl-cloud-init/pull/148
+- Notes: Banded `complex` because every cut risks silently dropping an enforced rule, and the plan cannot enumerate each wording choice. Landed at 495 body lines, not the ~450 the Approach table budgeted: five sections came in under their line target because what remained in them was rules rather than restatement, and reaching 450 would have meant either dropping load-bearing content or re-wrapping the file past its 98-column width.
 
 ## Out of scope
 
