@@ -1,5 +1,14 @@
 # Changelog
 
+## [3.7.0](https://github.com/TomBorglum/wsl-cloud-init/compare/v3.6.0...v3.7.0) (2026-12-04)
+
+
+### Features
+
+* **spec:** make a complexity band earn itself ([#151](https://github.com/TomBorglum/wsl-cloud-init/issues/151)) ([cf6dc32](https://github.com/TomBorglum/wsl-cloud-init/commit/cf6dc3287fecf1c507082156a0c97b090c0af2b9))
+* **spec:** record each phase's band against what it cost ([#153](https://github.com/TomBorglum/wsl-cloud-init/issues/153)) ([a776c4f](https://github.com/TomBorglum/wsl-cloud-init/commit/a776c4fb155dfc063a7f09e48d8a90f36096a9b8))
+* **spec:** require a Verification section that can be checked by command ([#149](https://github.com/TomBorglum/wsl-cloud-init/issues/149)) ([b682c7e](https://github.com/TomBorglum/wsl-cloud-init/commit/b682c7e92cef21b60444439d47a95d6db895f2ce))
+
 ## [3.6.0](https://github.com/TomBorglum/wsl-cloud-init/compare/v3.5.0...v3.6.0) (2026-12-04)
 
 
