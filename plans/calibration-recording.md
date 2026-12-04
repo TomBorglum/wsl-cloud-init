@@ -117,10 +117,8 @@ Phase 1, every command run against the unchanged tree with its output recorded:
 Phase 2. Steps 9 and 10 are captured when phase 2 opens, because their unchanged tree is the
 post-phase-1 tree, which does not exist while this plan is being written:
 
-9. `grep -cF 'plans/calibration.md' SKILL.md` — 1. Baseline captured at phase 2 open; 0 at the
-   time of writing.
-10. `grep -cF 'ten rows' SKILL.md` — 1, the consult rule. Baseline captured at phase 2 open; 0 at
-    the time of writing.
+9. `grep -cF 'plans/calibration.md' SKILL.md` — 1. Baseline captured at phase 2 open: 0.
+10. `grep -cF 'ten rows' SKILL.md` — 1, the consult rule. Baseline captured at phase 2 open: 0.
 11. From the repository root, `head -20 plans/calibration.md` shows the decision rule and a table
     header carrying all six columns, and `grep -c '^|' plans/calibration.md` returns 2, the header
     and its separator, with no data rows. Unchanged tree: no such file.
@@ -150,7 +148,7 @@ post-phase-1 tree, which does not exist while this plan is being written:
   the delegation prompt, not in this plan. Two changed files, the plan excluded.
 
 ### Phase 2 — Record and consult the calibration table
-- Status: not started
+- Status: in progress
 - Kind: feature
 - Deliverable: every delegated phase appends its band, its earning clause and its cost to one table, and banding reads that table once it holds ten rows
 - Complexity: standard
