@@ -113,16 +113,16 @@ the unchanged tree and its output recorded in the step.
 ## Phases
 
 ### Phase 1 — Make the band earn itself
-- Status: in progress
+- Status: awaiting gate
 - Kind: feature
 - Deliverable: a plan written by `/spec` defaults to `standard` and states on the phase block what earns any other band, and an under-banded phase can be raised with the user's approval
 - Complexity: standard
 - Agent: implement-standard
 - Gate: PR
 - Branch: feat/band-justification-phase-1
-- PR: —
+- PR: #151 https://github.com/TomBorglum/wsl-cloud-init/pull/151
 - Scope: The four edits of the Approach section, in that order. Verification steps 1 to 13 cover it.
-- Notes: —
+- Notes: Body landed at 500, the cap exactly; the donor pool is empty. The Complexity paragraph was at lines 300-302, not the 304-306 this plan cited.
 
 ## Out of scope
 
