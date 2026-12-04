@@ -192,7 +192,7 @@ All three phases author markdown only, so the authoring falls under
 - Notes: `implement-complex` cannot implement its own introduction — `~/.claude/agents/` is populated by `cp` at provision time, so the first phase able to use it is one planned after reprovisioning. No repair round trip was needed; the delegating session re-wrapped the `Agent` field paragraph to 100 columns after verification passed, because the longer value list pushed one line to 101. The agent's report listed its changed files, which its own contract forbids; the work is unaffected
 
 ### Phase 3 — The parked phase
-- Status: not started
+- Status: in progress
 - Kind: feature
 - Deliverable: a session resumed on a phase at `Status: in progress` reads its next action from the phase block, instead of matching neither step 11's selector nor step 12's gate
 - Complexity: standard
