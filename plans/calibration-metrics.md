@@ -281,7 +281,7 @@ Phase 3:
 - Notes: Ran in a session cleared after planning, not the planning session, so its row carries a real session id rather than `(planning)`. One round trip: the first implementation grouped a usage object with no `"model":"..."` earlier on its line under the model name `unknown`, which put an `unknown in=0 out=0 cache_read=0 cache_create=0 messages=1` line in the output and an `unknown 0/0/0/0` segment in the `cell=` line, failing verification step 4. It was fixed by skipping any `"usage":{` object that carries none of the four token keys and any with no model on its line. Left unspecified by the plan and chosen by the subagent: a usage object that carries token keys but has no model earlier on its line is dropped rather than attributed. None occurs in the transcripts tested; if one ever does, consumption is undercounted silently.
 
 ### Phase 2 — Record and the protocol it is read against
-- Status: in progress
+- Status: awaiting gate
 - Kind: feature
 - Deliverable: the table carries the columns, the collection protocol and the four-branch rule it will be judged against, and the reference file states how a row is gathered
 - Complexity: standard
@@ -289,8 +289,8 @@ Phase 3:
 - Gate: PR
 - Branch: feat/calibration-metrics-phase-2
 - Scope: The Phase 2 section of Approach, items 1 to 4. Verification steps 7 to 15 cover it.
-- PR: —
-- Notes: —
+- PR: #157 — https://github.com/TomBorglum/wsl-cloud-init/pull/157
+- Notes: No round trips. Phase 1's row went with the old columns rather than being converted, because its figure came from a completion notification. Left unspecified by the plan and chosen by the subagent: the reference file states that the script's output does not carry the session id and does not name where the id is read from, because the rule files forbid documenting the harness's own environment variables. The figures in this phase's row were gathered before the closing commits of the phase, so they undercount the session by those turns.
 
 ### Phase 3 — One phase per session
 - Status: not started

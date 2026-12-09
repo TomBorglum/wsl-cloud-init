@@ -53,6 +53,7 @@ None.
 
 | Phase | Session | Orchestration | Band | Trigger | Tokens by model | Round trips | Changed files |
 | --- | --- | --- | --- | --- | --- | --- | --- |
+| calibration-metrics phase 2 | 0154e683-7aeb-4ecf-b178-244ef2827934 | delegated | standard | default | opus-5 52/23200/1459620/135682; sonnet-5-5 22/17342/133699/139251 | 0 | 2 |
 
 ## Columns
 
