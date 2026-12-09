@@ -65,10 +65,14 @@ None.
   names the clause on that `Complexity` field, or `default` where the band is `standard` and no
   clause was needed. It says which trigger mis-fires when a band goes wrong. The full clause stays
   on the phase block.
-- `Tokens by model`: the text after `cell=` in the gathering script's output, as
-  `references/calibration.md` in the spec skill specifies.
+- `Tokens by model`: the implementing session's token totals, grouped by the model that
+  produced them, across its own transcript and its subagents'. One group per model: the model
+  name, then input, output, cache read and cache create tokens separated by `/`. Groups are
+  separated by `; `. The four are recorded apart because they bill at different rates, and
+  cache reads are most of a session's volume and the cheapest part of it. Gathered by
+  `wsl/user/.claude/skills/spec/scripts/calibration-row.sh`, run in that session.
 - `Round trips`: the count the phase's `Notes` record, 0 where none. An inline row records `—`: the
   session that implemented the phase fixes failures in place and hands nothing back.
-- `Changed files`: the count item 7 of step 11's closing order takes, the plan file excluded.
+- `Changed files`: the number of files the phase changed, the plan file excluded.
 
 A runbook phase implements nothing, carries no band and appends no row.
