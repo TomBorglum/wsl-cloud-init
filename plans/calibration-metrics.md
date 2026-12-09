@@ -269,7 +269,7 @@ Phase 3:
 ## Phases
 
 ### Phase 1 — Total a session's consumption by model
-- Status: in progress
+- Status: awaiting gate
 - Kind: feature
 - Deliverable: one command prints a session's token consumption grouped by the model that produced it, across the main transcript and its subagents', formatted as the table's cell
 - Complexity: standard
@@ -277,8 +277,8 @@ Phase 3:
 - Gate: PR
 - Branch: feat/calibration-metrics-phase-1
 - Scope: The Phase 1 section of Approach. Verification steps 1 to 6 cover it.
-- PR: —
-- Notes: Runs in the planning session, because the approval stop that would prevent it is phase 3 of this plan. Its row carries `(planning)` on the session id.
+- PR: #155 — https://github.com/TomBorglum/wsl-cloud-init/pull/155
+- Notes: Ran in a session cleared after planning, not the planning session, so its row carries a real session id rather than `(planning)`. One round trip: the first implementation grouped a usage object with no `"model":"..."` earlier on its line under the model name `unknown`, which put an `unknown in=0 out=0 cache_read=0 cache_create=0 messages=1` line in the output and an `unknown 0/0/0/0` segment in the `cell=` line, failing verification step 4. It was fixed by skipping any `"usage":{` object that carries none of the four token keys and any with no model on its line. Left unspecified by the plan and chosen by the subagent: a usage object that carries token keys but has no model earlier on its line is dropped rather than attributed. None occurs in the transcripts tested; if one ever does, consumption is undercounted silently.
 
 ### Phase 2 — Record and the protocol it is read against
 - Status: not started
