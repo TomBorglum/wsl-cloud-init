@@ -1,38 +1,73 @@
 # Calibration
 
-Each delegated phase appends one row: the band it was given, the clause that earned the band, and
-what the phase cost and needed. The table tests whether the bands track anything real.
+Each phase that carries a band appends one row: the arm it ran in, the band it was given, the
+trigger that earned the band, the session's token consumption by model, and what the phase needed.
+The table tests whether delegating pays and whether the three complexity bands track anything real.
+
+## Collection protocol
+
+- One phase per session. A row covers exactly one phase from a cleared context.
+- The main session runs at its planning model and effort in both arms.
+- An inline phase keeps its `Complexity` band. The band is the prediction under test;
+  `Orchestration` is the arm.
+- An inline row exists only where the user asked for one at the approval gate. The skill never
+  proposes it.
+- Effort is not a column. A change to an agent's effort or to the main session's is recorded under
+  Configuration notes as a dated line, so rows either side of it stay interpretable.
+- Token figures are exact integers, never rounded. A cell reads `unavailable` when a transcript is
+  missing, with the reason in the phase's `Notes`, never an estimate.
 
 ## Decision rule
 
 Written before any row exists, so the table is read against a stated test.
 
-- Round trips near zero across most rows, with cost tracking changed-file count rather than band:
-  the bands do not earn their keep. The answer is one model with an effort sweep.
-- Round trips clustering in one band: that band's trigger is mis-set.
-- The band predicting cost, with round trips spread evenly: the split works and stands.
+- A delegated row's weighted consumption not materially below the inline rows' means delegation is
+  not paying. The answer is to stop delegating.
+- Consumption tracking changed-file count rather than band, across delegated rows, means the bands
+  do not earn their keep. The answer is one model with an effort sweep.
+- Round trips clustering in one band means that band's trigger is mis-set, and the `Trigger`
+  column says which. This branch reads delegated rows only, inline rows carrying no round-trip
+  count.
+- The band predicting consumption, with round trips spread evenly, means the split works and
+  stands.
 
-Nothing reads this table automatically. It is reviewed when asked, against the rule above, and
-the change the rule names is then specified as its own plan. Rows spread across all three bands
-are what the rule needs; rows from one band answer nothing, however many there are.
+Limits:
+
+- Weighting is applied at review from the then-current per-model rates. The table records none.
+- Inline rows are chosen deliberately rather than at random, so a gap between arms partly reflects
+  which phases were picked.
+- A band that looks right on the counters may still have been too low. That evidence is in the
+  pull request and in the phase's `Notes`, not in the table.
+- A round-trip cluster cannot be told apart from plans underspecified in that band.
+
+Nothing reads this table automatically. It is reviewed when asked, against the rule above, and the
+change the rule names is then specified as its own plan. Rows spread across all three bands are
+what the second to fourth branches need; rows from one band answer nothing, however many there are.
+The first branch needs inline rows.
+
+## Configuration notes
+
+None.
 
 ## Table
 
-| Phase | Band | Earning clause | Delegated tokens | Round trips | Changed files | Verification passed first run |
-| --- | --- | --- | --- | --- | --- | --- |
-| calibration-metrics phase 1 | standard | default | 42293 | 1 | 1 | no |
+| Phase | Session | Orchestration | Band | Trigger | Tokens by model | Round trips | Changed files |
+| --- | --- | --- | --- | --- | --- | --- | --- |
 
 ## Columns
 
 - `Phase`: the plan's slug and the phase number.
+- `Session`: the id of the session the row was gathered in.
+- `Orchestration`: `delegated` or `inline`, the arm the phase ran in.
 - `Band`: the phase block's `Complexity` value.
-- `Earning clause`: the clause on that `Complexity` field, or `default` where the band is
-  `standard` and no clause was needed.
-- `Delegated tokens`: the figure in the subagent's completion notification. Where the
-  notification carries no figure the cell reads `unknown`, never an estimate.
-- `Round trips`: the count the phase's `Notes` record, 0 where none.
+- `Trigger`: one of `cross-area`, `security`, `plan-reasoning`, `enumerated` or `default`. It
+  names the clause on that `Complexity` field, or `default` where the band is `standard` and no
+  clause was needed. It says which trigger mis-fires when a band goes wrong. The full clause stays
+  on the phase block.
+- `Tokens by model`: the text after `cell=` in the gathering script's output, as
+  `references/calibration.md` in the spec skill specifies.
+- `Round trips`: the count the phase's `Notes` record, 0 where none. An inline row records `—`: the
+  session that implemented the phase fixes failures in place and hands nothing back.
 - `Changed files`: the count item 7 of step 11's closing order takes, the plan file excluded.
-- `Verification passed first run`: `yes` or `no`, whether every verification step passed before
-  any round trip.
 
 A runbook phase implements nothing, carries no band and appends no row.
