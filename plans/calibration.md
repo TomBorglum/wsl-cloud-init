@@ -20,6 +20,7 @@ are what the rule needs; rows from one band answer nothing, however many there a
 
 | Phase | Band | Earning clause | Delegated tokens | Round trips | Changed files | Verification passed first run |
 | --- | --- | --- | --- | --- | --- | --- |
+| calibration-metrics phase 1 | standard | default | 42293 | 1 | 1 | no |
 
 ## Columns
 
