@@ -1,5 +1,15 @@
 # Changelog
 
+## [3.8.0](https://github.com/TomBorglum/wsl-cloud-init/compare/v3.7.0...v3.8.0) (2026-12-10)
+
+
+### Features
+
+* **spec:** name the inline case and bound its repair ([#160](https://github.com/TomBorglum/wsl-cloud-init/issues/160)) ([bce8abd](https://github.com/TomBorglum/wsl-cloud-init/commit/bce8abdc2494310ef34a8dc33cd021e2724d1377))
+* **spec:** record both arms and the rule the table is read against ([#157](https://github.com/TomBorglum/wsl-cloud-init/issues/157)) ([56e35fc](https://github.com/TomBorglum/wsl-cloud-init/commit/56e35fce4829176f81b36dba7809416c9d51014b))
+* **spec:** run one phase per session and let a phase run inline ([#158](https://github.com/TomBorglum/wsl-cloud-init/issues/158)) ([7061615](https://github.com/TomBorglum/wsl-cloud-init/commit/7061615a4eab59bd4d797f205723f5f33a454d68))
+* **spec:** total a session's token consumption by model ([#155](https://github.com/TomBorglum/wsl-cloud-init/issues/155)) ([d3ac290](https://github.com/TomBorglum/wsl-cloud-init/commit/d3ac290109abcd27d44a86709eac3c65f6e82ac4))
+
 ## [3.7.0](https://github.com/TomBorglum/wsl-cloud-init/compare/v3.6.0...v3.7.0) (2026-12-04)
 
 
