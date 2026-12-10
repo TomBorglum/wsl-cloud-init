@@ -376,9 +376,10 @@ A phase closes in this order, whatever its gate:
    `~/.claude/rules/authored-documents.md` for markdown, `~/.claude/rules/code-comments.md` for
    code, both where the phase writes both. A path-scoped rule otherwise reaches the context
    window no earlier than the first `Write`, by which point that file's prose is composed.
-5. A PR gate: delegate the implementation of the phase, as the next section sets out. A runbook
-   gate: report the numbered steps and continue to item 8 in the same turn. Nothing in the pull
-   request depends on the steps having been performed. Items 6 and 7 do not apply to it.
+5. A PR gate: implement the phase as the next section sets out, by delegating it or, where it is
+   marked `Agent: inline`, in this session. A runbook gate: report the numbered steps and continue
+   to item 8 in the same turn. Nothing in the pull request depends on the steps having been
+   performed. Items 6 and 7 do not apply to it.
 6. Run each of the phase's verification steps and compare it against the output step 10
    recorded. Read only what a judgement check names.
 7. Count the changed files, the plan file excluded, and re-read the phase's `Deliverable`. A
@@ -407,8 +408,10 @@ relying on the band to attract it.
 
 A phase marked `Agent: inline` is implemented by this session and launches no subagent. The
 branch, the verification, the commits, the pull request and the plan edits are unchanged. The
-round trip and the repair stop below are delegation-only: an inline phase fixes its own
-verification failures in place, and its row's `Round trips` reads `—`.
+round trip is delegation-only. An inline phase fixes its own verification failure in place in
+one repair pass, and a second failure reaches the repair stop below without a hand-back, because
+a second failure is evidence the plan is wrong. Its row's `Round trips` still reads `—`, since the
+column counts hand-backs to a subagent, and the repair is recorded in the phase's `Notes`.
 
 Give the subagent a fully prescriptive prompt. It starts with no plan and no conversation, so
 anything left implicit is left wrong:
@@ -450,8 +453,9 @@ verify, repair once, re-specify, re-delegate. At that stop:
   user.
 - The working tree stays dirty. The failing edits are the evidence for what went wrong.
 - The gap goes to the user as a question under **Never assume**. The answer is written into the
-  plan's Decisions, Approach or Files, and the phase is then delegated afresh at the band the
-  answer settles.
+  plan's Decisions, Approach or Files, and the phase is then implemented afresh at the band the
+  answer settles: by the subagent its `Agent` field names, or by this session where that field is
+  `inline`.
 
 Never raise the band without the user's approval, at the repair or afterwards: raising it silently
 hides what it got wrong, and a raise may be part of the question the repair stop puts to them.
@@ -474,10 +478,10 @@ stop, or a session that died between items 3 and 9. A runbook phase is never fou
   `git log --oneline` on the phase's branch.
 - Put the question the stop recorded in the phase's `Notes` to the user, under **Never assume**,
   with the substance the `Notes` carry rather than a bare request for instructions.
-- Where the `Notes` record no question, the session died mid-phase. Say so, and delegate the phase
-  afresh at its band on the existing working tree, as the repair stop prescribes.
-- Write the answer into the plan, then resume at item 4 of the closing order and delegate the
-  phase afresh at its band.
+- Where the `Notes` record no question, the session died mid-phase. Say so, and implement the phase
+  afresh on the existing working tree, as the repair stop prescribes.
+- Write the answer into the plan, then resume at item 4 of the closing order and implement
+  the phase afresh.
 - `Status` is not rewritten. It was written at item 3 and the phase never left item 3's window.
 
 ### 12. Advance through the gates

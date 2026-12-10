@@ -266,7 +266,7 @@ Phase 2:
 - Notes: Verification step 8 expected `A feature phase stays thin` to stay at 4. Edit 2 deletes a paragraph carrying that phrase, so 3 is the only possible result and the step now reads 3. The rule survives at the standing-rules list, its own heading and item 7. No round trip.
 
 ### Phase 2 — Name the inline case and bound it
-- Status: not started
+- Status: awaiting gate
 - Kind: feature
 - Deliverable: a session reading closing-order item 5 or the parked-phase bullets implements an `Agent: inline` phase itself instead of delegating it, and stops after one repair pass
 - Complexity: standard
@@ -274,8 +274,8 @@ Phase 2:
 - Gate: PR
 - Branch: feat/inline-arm-wording-and-cap-phase-2
 - Scope: The Phase 2 section of Approach, items 1 to 5. Verification steps 11 to 17 cover it.
-- PR: —
-- Notes: Bound by the 500-line body cap, with 10 lines of headroom from phase 1.
+- PR: #160 — https://github.com/TomBorglum/wsl-cloud-init/pull/160
+- Notes: The body landed at 493 of the 500-line cap, six of the ten lines phase 1 freed. The parked-phase bullets no longer name a band: the repair stop they point at carries it, and verification step 13 required the phrase out. No round trip.
 
 ## Out of scope
 
