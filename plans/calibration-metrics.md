@@ -336,7 +336,7 @@ Phase 3:
 - Notes: No round trips. Phase 1's row went with the old columns rather than being converted, because its figure came from a completion notification. Left unspecified by the plan and chosen by the subagent: the reference file states that the script's output does not carry the session id and does not name where the id is read from, because the rule files forbid documenting the harness's own environment variables. The figures in this phase's row were gathered before the closing commits of the phase, so they undercount the session by those turns.
 
 ### Phase 3 — One phase per session
-- Status: in progress
+- Status: awaiting gate
 - Kind: feature
 - Deliverable: the skill ends every phase and the approval gate by clearing the session and naming the resume command, implements a phase the user marked `Agent: inline` itself, and appends the row the reference file specifies
 - Complexity: standard
@@ -344,8 +344,8 @@ Phase 3:
 - Gate: PR
 - Branch: feat/calibration-metrics-phase-3
 - Scope: The Phase 3 section of Approach, items 1 to 7. Verification steps 16 to 26 cover it.
-- PR: —
-- Notes: Bound by the 500-line body cap; at 499 lines it stops and proposes what moves to the reference file. Items 6 and 7 were added after phase 2 reached its gate, at the user's request: the record is renamed `plans/spec-calibration.md` and the `cell=` figures are labelled and thousands-separated. The band stays `standard`.
+- PR: #158 — https://github.com/TomBorglum/wsl-cloud-init/pull/158
+- Notes: No round trips. Items 6 and 7 were added after phase 2 reached its gate, at the user's request: the record is renamed `plans/spec-calibration.md` and the `cell=` figures are labelled and thousands-separated. The band stayed `standard`. The body landed at exactly 499 lines against the 500-line cap, reached by tightening the new wording rather than trimming a rule, so three wordings were left as they stood and are recorded in the pull request: closing-order item 5 still says the implementation is delegated, the parked-phase paragraph still says the phase is delegated afresh, and `plans/calibration.md` still appears in `plans/calibration-metrics.md` and `plans/calibration-recording.md`. Fixing the first two needs something moved to the reference file first. Left unspecified by the plan and chosen by the subagent: the resume pair is printed as inline text, a fenced block having put the body at 507 lines, and step 12's last-phase sentence gained `print no pair`. This phase's row and phase 2's come from one session, which is recorded as a configuration note above the table.
 
 ## Out of scope
 

@@ -50,13 +50,17 @@ The first branch needs inline rows.
 
 ## Configuration notes
 
-None.
+2026-12-10 — the `calibration-metrics` phase 2 and phase 3 rows were gathered in one session,
+`0154e683-7aeb-4ecf-b178-244ef2827934`, which ran both phases. Their figures overlap and
+neither isolates its phase. One phase per session takes effect from the next plan, the rule
+having been written by phase 3 itself.
 
 ## Table
 
 | Phase | Session | Orchestration | Band | Trigger | Tokens by model | Round trips | Changed files |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | calibration-metrics phase 2 | 0154e683-7aeb-4ecf-b178-244ef2827934 | delegated | standard | default | opus-5 in=52 out=23,200 cache_read=1,459,620 cache_create=135,682; sonnet-5-5 in=22 out=17,342 cache_read=133,699 cache_create=139,251 | 0 | 2 |
+| calibration-metrics phase 3 | 0154e683-7aeb-4ecf-b178-244ef2827934 | delegated | standard | default | opus-5 in=226 out=111,137 cache_read=10,499,836 cache_create=516,990; sonnet-5-5 in=132 out=61,660 cache_read=2,582,810 cache_create=341,643 | 0 | 4 |
 
 ## Columns
 
