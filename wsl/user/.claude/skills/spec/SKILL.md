@@ -334,7 +334,9 @@ branch is `docs/<slug>-phase-<n>`.
 `uniform`, from step 8. `Deliverable` is one sentence naming what works once the phase merges, and
 is what the gate is judged against. `Complexity` is one of the three bands from step 8, and a band
 other than `standard` is followed by an em dash and the clause that earns it. `Agent` is
-`implement-mechanical`, `implement-standard` or `implement-complex`, matching the band. Their
+`implement-mechanical`, `implement-standard` or `implement-complex`, matching the band, or
+`inline`, set only when the user asks at the approval gate for the main session to implement the
+phase. Nothing in step 8 or elsewhere proposes `inline`, and it is not a missing agent name. Their
 spelling and the order of the fields are both fixed, because a resumed session reads this block
 cold and decides from it alone which phase runs next and what implements it. Keep the plan
 scannable but detailed enough to execute without re-deriving the research.
@@ -357,8 +359,11 @@ finding by assumption, and never suppress a finding to avoid another question.
 ### 11. Implement one phase on approval
 
 Call `ExitPlanMode`. A session resumed under step 2 skips this call and starts at the selector
-below, because it never entered plan mode. If the user approves, begin implementing in the same
-turn: approval already said yes, so do not ask whether to start and do not restate the plan back.
+below, because it never entered plan mode. If the user approves, write nothing and end the turn
+by printing `/clear` and then `/spec <draft plan path>`, so each phase runs in a cleared session.
+The resumed session dispatches on that path through step 2 and runs the closing order from item 1,
+which moves the plan into the repository. Nothing moves it earlier, so no write reaches the base
+branch.
 
 Take the first phase whose `Status` is not `awaiting gate`. At `not started`, implement that phase
 and only that phase, following the Approach and Files sections in the order the phase's Scope
@@ -392,8 +397,8 @@ A phase closes in this order, whatever its gate:
 8. Commit the work, push, and open the pull request with `gh pr create`. A runbook phase has no
    work to commit, and its pull request carries the plan alone.
 9. Write `Status: awaiting gate` and the PR number and URL into the phase block, append the
-   phase's row to `plans/calibration.md` (a runbook phase appends none), commit both with the plan
-   in one commit, and push.
+   phase's row to `.spec/spec-calibration.md` as `references/calibration.md` specifies (a runbook
+   phase appends none), commit both with the plan in one commit, and push.
 10. Report under the heading `Phase <n> of <total> — <name>: awaiting gate`, give the PR number
     and URL and the count of changed files, state what passed and what did not in the phase's
     verification, and end the turn.
@@ -402,10 +407,15 @@ Never merge the pull request. The merge is the user's act and it is what the gat
 
 #### Delegating the implementation
 
-Every PR phase delegates the edits of item 5, and only those, to the subagent its `Agent` field
-names. This session implements nothing, and keeps the branch, the verification, the commits, the
+Every PR phase whose `Agent` names a subagent delegates the edits of item 5, and only those, to
+it. This session implements nothing, and keeps the branch, the verification, the commits, the
 pull request and every edit to the plan file. Name that subagent in the `Agent` call rather than
 relying on the band to attract it.
+
+A phase marked `Agent: inline` is implemented by this session and launches no subagent. The
+branch, the verification, the commits, the pull request and the plan edits are unchanged. The
+round trip and the repair stop below are delegation-only: an inline phase fixes its own
+verification failures in place, and its row's `Round trips` reads `—`.
 
 Give the subagent a fully prescriptive prompt. It starts with no plan and no conversation, so
 anything left implicit is left wrong:
@@ -488,7 +498,7 @@ Never take the report at face value.
 1. Run `gh pr view <number> --json state,mergedAt,mergeCommit`.
 2. `state` is `MERGED`: report the phase `complete` and write nothing into the plan, which the
    merge has already carried onto the base branch. Run `git fetch`, put the base branch back at
-   its refreshed remote tip, and start the next `not started` phase under the step 11 rules.
+   its refreshed remote tip, print `/clear` then `/spec plans/<slug>.md`, and end the turn.
 3. Anything else — `OPEN`, `CLOSED`, no such PR, a `gh` error: report the output verbatim, leave
    `Status: awaiting gate`, and end the turn. Do not proceed on the user's assurance that it
    merged.
@@ -500,4 +510,4 @@ A runbook phase reaches this step the same way, through the pull request step 11
 confirms the steps ran, and item 1's `gh pr view` call verifies it like any other phase's.
 
 When the last phase's merge is verified, report it as
-`Phase <total> of <total> — <name>: complete`, say that no phase follows, and stop.
+`Phase <total> of <total> — <name>: complete`, say that no phase follows, print no pair, and stop.

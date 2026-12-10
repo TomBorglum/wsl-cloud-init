@@ -111,11 +111,17 @@ done
 lines=$(scan "$@")
 [ -z "$lines" ] || printf '%s\n' "$lines"
 printf '%s\n' "$lines" | awk '
+  function group(s,   g) {
+    g = ""
+    while (length(s) > 3) { g = "," substr(s, length(s) - 2) g; s = substr(s, 1, length(s) - 3) }
+    return s g
+  }
   NF {
     name = $1
     sub(/^claude-/, "", name)
     for (i = 2; i <= 5; i++) sub(/^[a-z_]+=/, "", $i)
-    out = out (out == "" ? "" : "; ") name " " $2 "/" $3 "/" $4 "/" $5
+    out = out (out == "" ? "" : "; ") name " in=" group($2) " out=" group($3) \
+      " cache_read=" group($4) " cache_create=" group($5)
   }
   END { print "cell=" out }
 '
