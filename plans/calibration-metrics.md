@@ -336,7 +336,7 @@ Phase 3:
 - Notes: No round trips. Phase 1's row went with the old columns rather than being converted, because its figure came from a completion notification. Left unspecified by the plan and chosen by the subagent: the reference file states that the script's output does not carry the session id and does not name where the id is read from, because the rule files forbid documenting the harness's own environment variables. The figures in this phase's row were gathered before the closing commits of the phase, so they undercount the session by those turns.
 
 ### Phase 3 — One phase per session
-- Status: not started
+- Status: in progress
 - Kind: feature
 - Deliverable: the skill ends every phase and the approval gate by clearing the session and naming the resume command, implements a phase the user marked `Agent: inline` itself, and appends the row the reference file specifies
 - Complexity: standard
