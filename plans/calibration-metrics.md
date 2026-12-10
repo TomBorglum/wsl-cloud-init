@@ -79,6 +79,20 @@ both bands at review time, and nothing more.
   approval stop and the inline exception are both phase 3 of this plan, and a standing rule in
   force cannot be waived by the plan that removes it. Phase 1's row carries `(planning)` on the
   session id; the first inline row comes from a later plan where you ask for one.
+- **The record is renamed `plans/spec-calibration.md`, in phase 3.** The name says which skill
+  the record belongs to. The rename, the three mentions in `references/calibration.md` and the
+  path in item 9 of step 11 move in one pull request, so no merged state names a file that is
+  not there: a phase closing in that window would append its row to the old name and recreate
+  the file.
+- **The `cell=` line is labelled and thousands-separated**, keeping the script's own key names:
+  `cell=opus-5 in=52 out=23,200 cache_read=1,459,620 cache_create=135,682`. A person reads the
+  cell at review, and four bare integers divided by slashes are not read. The separators are
+  the only change to the digits, which stay exact integers.
+- **The per-model lines keep their current format.** They are the script's working output and
+  the cell is what reaches the table, so separating their digits would restate phase 1's
+  verification fixture for nothing.
+- **Both land in phase 3**, which already edits the skill body, so phase 2 stays inside the
+  boundary its own Files list states.
 
 ## Approach
 
@@ -163,6 +177,17 @@ A missing file or unset session id exits non-zero naming what was missing.
 5. Item 9 of step 11's closing order: append the row with the columns
    `references/calibration.md` names, gathered by the script. The body carries the pointer; the
    column detail stays in the reference file.
+6. Rename `plans/calibration.md` to `plans/spec-calibration.md`, and change every mention of
+   the old path: three in `references/calibration.md` and one in item 9 of step 11.
+7. The script's `cell=` line becomes labelled and thousands-separated, keeping its key names:
+
+   ```
+   cell=opus-5 in=52 out=23,200 cache_read=1,459,620 cache_create=135,682; sonnet-5-5 in=22 out=17,342 cache_read=133,699 cache_create=139,251
+   ```
+
+   The per-model lines above it are unchanged. The `Tokens by model` definition in
+   `plans/spec-calibration.md` and the example in `references/calibration.md` follow the new
+   format, and the one row already in the table is reformatted to match.
 
 Write in the skill's register: the rule, then at most one clause of rationale where the rationale
 is what makes it followed. If an edit would take the body past 499 lines, stop and propose what
@@ -170,9 +195,12 @@ moves to the reference file instead of trimming a rule.
 
 ## Files
 
-- `wsl/user/.claude/skills/spec/scripts/calibration-row.sh` — created by phase 1.
-- `plans/calibration.md` — rewritten by phase 2: protocol, decision rule, table, column sources.
-- `wsl/user/.claude/skills/spec/references/calibration.md` — created by phase 2.
+- `wsl/user/.claude/skills/spec/scripts/calibration-row.sh` — created by phase 1, its `cell=`
+  formatting changed by phase 3.
+- `plans/calibration.md` — rewritten by phase 2: protocol, decision rule, table, column
+  sources. Renamed `plans/spec-calibration.md` by phase 3.
+- `wsl/user/.claude/skills/spec/references/calibration.md` — created by phase 2, updated by
+  phase 3 for the rename and the cell format.
   `references/bands.md` is the house precedent for a reference file of this skill.
 - `wsl/user/.claude/skills/spec/SKILL.md` — edited by phase 3 only. Body 489 lines, cap 500.
 - `wsl/distros/ubuntu/scripts/07-install-claude-code.sh` — read only, to confirm the wholesale
@@ -257,7 +285,10 @@ Phase 3:
 19. `sed -n '15,$p' wsl/user/.claude/skills/spec/SKILL.md | wc -l` — 499 or under. Unchanged
     tree: 489.
 20. `git diff --numstat` plus `git status --short` name only
-    `wsl/user/.claude/skills/spec/SKILL.md`. Unchanged tree: no output.
+    `wsl/user/.claude/skills/spec/SKILL.md`,
+    `wsl/user/.claude/skills/spec/scripts/calibration-row.sh`,
+    `wsl/user/.claude/skills/spec/references/calibration.md` and the rename of
+    `plans/calibration.md` to `plans/spec-calibration.md`. Unchanged tree: no output.
 21. `Judgement:` read step 9's field paragraph, step 11's approval paragraph and item 9, and the
     whole of step 12 — those only. Each must hold: approval writes nothing and ends the turn with
     the pair; step 12 reports `complete`, refreshes the base branch and ends with the pair rather
@@ -265,6 +296,18 @@ Phase 3:
     and the no-implementation rule is restricted to phases naming a subagent; `inline` is
     documented as a value the user sets at the gate and nothing in the skill proposes it; item 9
     names the reference file and no column detail moved into the body.
+22. `test -f plans/spec-calibration.md && test ! -f plans/calibration.md && echo renamed` —
+    `renamed`. Unchanged tree: no output, exit 1.
+23. `grep -rlF 'plans/calibration.md' wsl/user/.claude/skills/spec/ | wc -l` — 0. Unchanged
+    tree: 2, `SKILL.md` and `references/calibration.md`.
+24. `grep -cF 'plans/spec-calibration.md' wsl/user/.claude/skills/spec/SKILL.md` — 1, in
+    item 9. Unchanged tree: 0.
+25. In this phase's own session, `sh wsl/user/.claude/skills/spec/scripts/calibration-row.sh |
+    grep -cE '^cell=.* in=[0-9,]+ out=[0-9,]+ cache_read=[0-9,]+ cache_create=[0-9,]+'` — 1.
+    Unchanged tree: 0, the cell line carrying no labels.
+26. `sh wsl/user/.claude/skills/spec/scripts/calibration-row.sh |
+    grep -cE 'cell=.*[0-9],[0-9][0-9][0-9]'` — 1, a figure over 999 carrying its separator.
+    Unchanged tree: 0.
 
 ## Phases
 
@@ -281,7 +324,7 @@ Phase 3:
 - Notes: Ran in a session cleared after planning, not the planning session, so its row carries a real session id rather than `(planning)`. One round trip: the first implementation grouped a usage object with no `"model":"..."` earlier on its line under the model name `unknown`, which put an `unknown in=0 out=0 cache_read=0 cache_create=0 messages=1` line in the output and an `unknown 0/0/0/0` segment in the `cell=` line, failing verification step 4. It was fixed by skipping any `"usage":{` object that carries none of the four token keys and any with no model on its line. Left unspecified by the plan and chosen by the subagent: a usage object that carries token keys but has no model earlier on its line is dropped rather than attributed. None occurs in the transcripts tested; if one ever does, consumption is undercounted silently.
 
 ### Phase 2 — Record and the protocol it is read against
-- Status: not started
+- Status: awaiting gate
 - Kind: feature
 - Deliverable: the table carries the columns, the collection protocol and the four-branch rule it will be judged against, and the reference file states how a row is gathered
 - Complexity: standard
@@ -289,8 +332,8 @@ Phase 3:
 - Gate: PR
 - Branch: feat/calibration-metrics-phase-2
 - Scope: The Phase 2 section of Approach, items 1 to 4. Verification steps 7 to 15 cover it.
-- PR: —
-- Notes: —
+- PR: #157 — https://github.com/TomBorglum/wsl-cloud-init/pull/157
+- Notes: No round trips. Phase 1's row went with the old columns rather than being converted, because its figure came from a completion notification. Left unspecified by the plan and chosen by the subagent: the reference file states that the script's output does not carry the session id and does not name where the id is read from, because the rule files forbid documenting the harness's own environment variables. The figures in this phase's row were gathered before the closing commits of the phase, so they undercount the session by those turns.
 
 ### Phase 3 — One phase per session
 - Status: not started
@@ -300,9 +343,9 @@ Phase 3:
 - Agent: implement-standard
 - Gate: PR
 - Branch: feat/calibration-metrics-phase-3
-- Scope: The Phase 3 section of Approach, items 1 to 5. Verification steps 16 to 21 cover it.
+- Scope: The Phase 3 section of Approach, items 1 to 7. Verification steps 16 to 26 cover it.
 - PR: —
-- Notes: Bound by the 500-line body cap; at 499 lines it stops and proposes what moves to the reference file.
+- Notes: Bound by the 500-line body cap; at 499 lines it stops and proposes what moves to the reference file. Items 6 and 7 were added after phase 2 reached its gate, at the user's request: the record is renamed `plans/spec-calibration.md` and the `cell=` figures are labelled and thousands-separated. The band stays `standard`.
 
 ## Out of scope
 
