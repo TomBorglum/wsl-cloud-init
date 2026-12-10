@@ -266,7 +266,7 @@ Phase 2:
 - Notes: Verification step 8 expected `A feature phase stays thin` to stay at 4. Edit 2 deletes a paragraph carrying that phrase, so 3 is the only possible result and the step now reads 3. The rule survives at the standing-rules list, its own heading and item 7. No round trip.
 
 ### Phase 2 — Name the inline case and bound it
-- Status: not started
+- Status: in progress
 - Kind: feature
 - Deliverable: a session reading closing-order item 5 or the parked-phase bullets implements an `Agent: inline` phase itself instead of delegating it, and stops after one repair pass
 - Complexity: standard
