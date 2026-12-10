@@ -84,8 +84,7 @@ approval it moves to `<repo-root>/plans/<slug>.md`, where `<slug>` is the kebab-
 plan's title: no date, no UUID, and the same slug the phase branches carry. Work outside a git
 repository leaves the draft plan where plan mode designated it.
 
-Every phase commits and pushes the plan twice, at phase open and again when its pull request goes
-up, because an approved plan that is not on the remote dies with the instance it was planned on.
+An approved plan that is not on the remote dies with the instance it was planned on.
 No write to the plan follows a merge: the plan reaches the base branch only through a phase's pull
 request, so every squash commit shows its own phase at `awaiting gate`.
 
@@ -189,8 +188,6 @@ Never pre-approve `ExitPlanMode`, whether through an `allowed-tools` entry here 
 in settings. The plan-approval dialogue **is** `ExitPlanMode`'s permission prompt, so granting it
 replaces the plan review with a bare mode-switch confirmation and destroys the approval gate.
 
-This file carries no `allowed-tools` list, and must not gain one.
-
 ### 4. Confirm the request
 
 Restate the request in one or two sentences and confirm it before spending anything on research.
@@ -264,10 +261,9 @@ point. Later phases widen it: the second input, the error path, the remaining pl
 plan a phase that only lays foundations, and never leave the wiring to a final phase.
 
 Size follows from the slice; it does not set it. Roughly 100 changed lines reviews comfortably and
-1000 does not, and the number of files touched weighs as much as the lines. Past ten changed files
-a `feature` phase is not thin: re-slice it, or record in the phase's `Notes` why it cannot be
-split. Nothing caps the number of phases and nothing prefers fewer; where a feature slices into
-more than about five, ask whether to narrow the feature first.
+1000 does not, and the number of files touched weighs as much as the lines. Nothing caps the
+number of phases and nothing prefers fewer; where a feature slices into more than about five, ask
+whether to narrow the feature first.
 
 If the work divides, ask once with `AskUserQuestion`. Each option names the phases in order and
 what each delivers, the thin slicing first and a coarser split only where it is defensible. A
@@ -358,12 +354,10 @@ finding by assumption, and never suppress a finding to avoid another question.
 
 ### 11. Implement one phase on approval
 
-Call `ExitPlanMode`. A session resumed under step 2 skips this call and starts at the selector
-below, because it never entered plan mode. If the user approves, write nothing and end the turn
-by printing `/clear` and then `/spec <draft plan path>`, so each phase runs in a cleared session.
-The resumed session dispatches on that path through step 2 and runs the closing order from item 1,
-which moves the plan into the repository. Nothing moves it earlier, so no write reaches the base
-branch.
+Call `ExitPlanMode`. If the user approves, write nothing and end the turn by printing `/clear` and
+then `/spec <draft plan path>`, so each phase runs in a cleared session. The resumed session
+dispatches on that path through step 2 and runs the closing order from item 1, which moves the
+plan into the repository. Nothing moves it earlier, so no write reaches the base branch.
 
 Take the first phase whose `Status` is not `awaiting gate`. At `not started`, implement that phase
 and only that phase, following the Approach and Files sections in the order the phase's Scope
@@ -384,8 +378,7 @@ A phase closes in this order, whatever its gate:
    window no earlier than the first `Write`, by which point that file's prose is composed.
 5. A PR gate: delegate the implementation of the phase, as the next section sets out. A runbook
    gate: report the numbered steps and continue to item 8 in the same turn. Nothing in the pull
-   request depends on the steps having been performed: item 8 has it carrying the plan alone and
-   the plan holds the numbered steps. Items 6 and 7 do not apply to it.
+   request depends on the steps having been performed. Items 6 and 7 do not apply to it.
 6. Run each of the phase's verification steps and compare it against the output step 10
    recorded. Read only what a judgement check names.
 7. Count the changed files, the plan file excluded, and re-read the phase's `Deliverable`. A
@@ -467,9 +460,6 @@ Never start a second subagent to work the same repair alongside the first. A dea
 different case: `SendMessage` reaches a subagent only inside the session that spawned it, so a
 cleared session delegates the phase afresh at the same band with the failure in the prompt, which
 starts the phase over rather than repairing it and runs nothing in parallel with it.
-
-The plan file is committed by the phase that writes it, and does not count toward the ten changed
-files of **A feature phase stays thin**.
 
 If the user rejects the plan or asks for changes, return to the step the feedback belongs to —
 step 7 for a question it reopens, step 8 for the phase boundaries, step 9 for the plan's
