@@ -79,11 +79,14 @@ both bands at review time, and nothing more.
   approval stop and the inline exception are both phase 3 of this plan, and a standing rule in
   force cannot be waived by the plan that removes it. Phase 1's row carries `(planning)` on the
   session id; the first inline row comes from a later plan where you ask for one.
-- **The record is renamed `plans/spec-calibration.md`, in phase 3.** The name says which skill
-  the record belongs to. The rename, the three mentions in `references/calibration.md` and the
-  path in item 9 of step 11 move in one pull request, so no merged state names a file that is
-  not there: a phase closing in that window would append its row to the old name and recreate
-  the file.
+- **The record moves to `.spec/spec-calibration.md`, in phase 3.** The name says which skill
+  the record belongs to, and the folder keeps it out of `plans/`, where `/spec` resumes any
+  path it is given: a record read as a plan has no `Phases` section and no `Status` field, so
+  step 2 reports nothing and the behaviour is undefined. A plan also finishes, while the
+  record is appended to by every later phase of every later plan. The move, the three
+  mentions in `references/calibration.md` and the path in item 9 of step 11 go in one pull
+  request, so no merged state names a file that is not there: a phase closing in that window
+  would append its row to the old path and recreate the file.
 - **The `cell=` line is labelled and thousands-separated**, keeping the script's own key names:
   `cell=opus-5 in=52 out=23,200 cache_read=1,459,620 cache_create=135,682`. A person reads the
   cell at review, and four bare integers divided by slashes are not read. The separators are
@@ -177,7 +180,7 @@ A missing file or unset session id exits non-zero naming what was missing.
 5. Item 9 of step 11's closing order: append the row with the columns
    `references/calibration.md` names, gathered by the script. The body carries the pointer; the
    column detail stays in the reference file.
-6. Rename `plans/calibration.md` to `plans/spec-calibration.md`, and change every mention of
+6. Move `plans/calibration.md` to `.spec/spec-calibration.md`, and change every mention of
    the old path: three in `references/calibration.md` and one in item 9 of step 11.
 7. The script's `cell=` line becomes labelled and thousands-separated, keeping its key names:
 
@@ -186,7 +189,7 @@ A missing file or unset session id exits non-zero naming what was missing.
    ```
 
    The per-model lines above it are unchanged. The `Tokens by model` definition in
-   `plans/spec-calibration.md` and the example in `references/calibration.md` follow the new
+   `.spec/spec-calibration.md` and the example in `references/calibration.md` follow the new
    format, and the one row already in the table is reformatted to match.
 
 Write in the skill's register: the rule, then at most one clause of rationale where the rationale
@@ -198,7 +201,8 @@ moves to the reference file instead of trimming a rule.
 - `wsl/user/.claude/skills/spec/scripts/calibration-row.sh` — created by phase 1, its `cell=`
   formatting changed by phase 3.
 - `plans/calibration.md` — rewritten by phase 2: protocol, decision rule, table, column
-  sources. Renamed `plans/spec-calibration.md` by phase 3.
+  sources. Moved to `.spec/spec-calibration.md` by phase 3, out of the folder `/spec` resumes
+  plans from.
 - `wsl/user/.claude/skills/spec/references/calibration.md` — created by phase 2, updated by
   phase 3 for the rename and the cell format.
   `references/bands.md` is the house precedent for a reference file of this skill.
@@ -288,7 +292,7 @@ Phase 3:
     `wsl/user/.claude/skills/spec/SKILL.md`,
     `wsl/user/.claude/skills/spec/scripts/calibration-row.sh`,
     `wsl/user/.claude/skills/spec/references/calibration.md` and the rename of
-    `plans/calibration.md` to `plans/spec-calibration.md`. Unchanged tree: no output.
+    `plans/calibration.md` to `.spec/spec-calibration.md`. Unchanged tree: no output.
 21. `Judgement:` read step 9's field paragraph, step 11's approval paragraph and item 9, and the
     whole of step 12 — those only. Each must hold: approval writes nothing and ends the turn with
     the pair; step 12 reports `complete`, refreshes the base branch and ends with the pair rather
@@ -296,11 +300,11 @@ Phase 3:
     and the no-implementation rule is restricted to phases naming a subagent; `inline` is
     documented as a value the user sets at the gate and nothing in the skill proposes it; item 9
     names the reference file and no column detail moved into the body.
-22. `test -f plans/spec-calibration.md && test ! -f plans/calibration.md && echo renamed` —
+22. `test -f .spec/spec-calibration.md && test ! -f plans/calibration.md && echo renamed` —
     `renamed`. Unchanged tree: no output, exit 1.
 23. `grep -rlF 'plans/calibration.md' wsl/user/.claude/skills/spec/ | wc -l` — 0. Unchanged
     tree: 2, `SKILL.md` and `references/calibration.md`.
-24. `grep -cF 'plans/spec-calibration.md' wsl/user/.claude/skills/spec/SKILL.md` — 1, in
+24. `grep -cF '.spec/spec-calibration.md' wsl/user/.claude/skills/spec/SKILL.md` — 1, in
     item 9. Unchanged tree: 0.
 25. In this phase's own session, `sh wsl/user/.claude/skills/spec/scripts/calibration-row.sh |
     grep -cE '^cell=.* in=[0-9,]+ out=[0-9,]+ cache_read=[0-9,]+ cache_create=[0-9,]+'` — 1.
@@ -345,7 +349,7 @@ Phase 3:
 - Branch: feat/calibration-metrics-phase-3
 - Scope: The Phase 3 section of Approach, items 1 to 7. Verification steps 16 to 26 cover it.
 - PR: #158 — https://github.com/TomBorglum/wsl-cloud-init/pull/158
-- Notes: No round trips. Items 6 and 7 were added after phase 2 reached its gate, at the user's request: the record is renamed `plans/spec-calibration.md` and the `cell=` figures are labelled and thousands-separated. The band stayed `standard`. The body landed at exactly 499 lines against the 500-line cap, reached by tightening the new wording rather than trimming a rule, so three wordings were left as they stood and are recorded in the pull request: closing-order item 5 still says the implementation is delegated, the parked-phase paragraph still says the phase is delegated afresh, and `plans/calibration.md` still appears in `plans/calibration-metrics.md` and `plans/calibration-recording.md`. Fixing the first two needs something moved to the reference file first. Left unspecified by the plan and chosen by the subagent: the resume pair is printed as inline text, a fenced block having put the body at 507 lines, and step 12's last-phase sentence gained `print no pair`. This phase's row and phase 2's come from one session, which is recorded as a configuration note above the table.
+- Notes: No round trips. Items 6 and 7 were added after phase 2 reached its gate, at the user's request: the record is renamed `.spec/spec-calibration.md` and the `cell=` figures are labelled and thousands-separated. The band stayed `standard`. The body landed at exactly 499 lines against the 500-line cap, reached by tightening the new wording rather than trimming a rule, so three wordings were left as they stood and are recorded in the pull request: closing-order item 5 still says the implementation is delegated, the parked-phase paragraph still says the phase is delegated afresh, and `plans/calibration.md` still appears in `plans/calibration-metrics.md` and `plans/calibration-recording.md`. Fixing the first two needs something moved to the reference file first. Left unspecified by the plan and chosen by the subagent: the resume pair is printed as inline text, a fenced block having put the body at 507 lines, and step 12's last-phase sentence gained `print no pair`. This phase's row and phase 2's come from one session, which is recorded as a configuration note above the table. The destination of item 6's move changed from `plans/spec-calibration.md` to `.spec/spec-calibration.md` while this phase was at its gate, at the user's request, and #158 was amended rather than a fourth rename opened: `plans/` is where `/spec` resumes any path it is given.
 
 ## Out of scope
 
