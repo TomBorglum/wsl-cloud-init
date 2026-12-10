@@ -4,6 +4,9 @@ Each phase that carries a band appends one row: the arm it ran in, the band it w
 trigger that earned the band, the session's token consumption by model, and what the phase needed.
 The table tests whether delegating pays and whether the three complexity bands track anything real.
 
+Rows are appended by the `/spec` skill at `wsl/user/.claude/skills/spec/`, one at the close of
+each phase, and their token figures are gathered by its `scripts/calibration-row.sh`.
+
 ## Collection protocol
 
 - One phase per session. A row covers exactly one phase from a cleared context.
@@ -70,7 +73,7 @@ None.
   name, then input, output, cache read and cache create tokens separated by `/`. Groups are
   separated by `; `. The four are recorded apart because they bill at different rates, and
   cache reads are most of a session's volume and the cheapest part of it. Gathered by
-  `wsl/user/.claude/skills/spec/scripts/calibration-row.sh`, run in that session.
+  `calibration-row.sh`, run in that session.
 - `Round trips`: the count the phase's `Notes` record, 0 where none. An inline row records `—`: the
   session that implemented the phase fixes failures in place and hands nothing back.
 - `Changed files`: the number of files the phase changed, the plan file excluded.
