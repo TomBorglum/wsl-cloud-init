@@ -218,11 +218,12 @@ Phase 1:
 6. `grep -cF 'item 8 has it carrying the plan alone' $S` — 0. Unchanged tree: 1.
 7. `grep -cF 'This file carries no `allowed-tools` list' $S` — 0. Unchanged tree: 1.
 8. The surviving site of each cut is still there, one command per rule:
-   `grep -cF 'the plan file excluded' $S` — 1; `grep -cF 'A feature phase stays thin' $S` — 4;
+   `grep -cF 'the plan file excluded' $S` — 1; `grep -cF 'A feature phase stays thin' $S` — 3,
+   edit 2 deleting one of the unchanged tree's four;
    ``grep -cF 'Do not call `EnterPlanMode`' $S`` — 1;
    `grep -cF 'dies with the instance it was planned on' $S` — 1;
-   ``grep -cF 'Never pre-approve `ExitPlanMode`' $S`` — 1. Unchanged tree: 1, 4, 1, 1, 1 — this
-   step holds either way and is the guard that a cut did not take the rule with it.
+   ``grep -cF 'Never pre-approve `ExitPlanMode`' $S`` — 1. Unchanged tree: 1, 4, 1, 1, 1. This
+   step is the guard that a cut did not take the rule with it.
 9. `git diff --numstat` plus `git status --short` name only `wsl/user/.claude/skills/spec/SKILL.md`.
    Unchanged tree: no output.
 10. `Judgement:` read the six edited passages and nothing else. Each must hold: the rule the cut
@@ -253,7 +254,7 @@ Phase 2:
 ## Phases
 
 ### Phase 1 — State each duplicated rule once
-- Status: in progress
+- Status: awaiting gate
 - Kind: uniform
 - Deliverable: the skill body stands at 489 lines with every rule stated once, at the site that acts on it, leaving room for a rule to be added
 - Complexity: mechanical — this plan gives the replacement text for all six sites and leaves no design judgement
@@ -261,8 +262,8 @@ Phase 2:
 - Gate: PR
 - Branch: feat/inline-arm-wording-and-cap-phase-1
 - Scope: The Phase 1 section of Approach, edits 1 to 6. Verification steps 1 to 10 cover it.
-- PR: —
-- Notes: —
+- PR: #159 — https://github.com/TomBorglum/wsl-cloud-init/pull/159
+- Notes: Verification step 8 expected `A feature phase stays thin` to stay at 4. Edit 2 deletes a paragraph carrying that phrase, so 3 is the only possible result and the step now reads 3. The rule survives at the standing-rules list, its own heading and item 7. No round trip.
 
 ### Phase 2 — Name the inline case and bound it
 - Status: not started
