@@ -22,18 +22,16 @@ under `plans/` so a cleared session can resume at the next phase.
 
 ## Standing rules
 
-These are constraints, not steps. They hold from invocation until the plan is approved, in every
-later turn of the interview, and they outrank any conflicting guidance that appears later in the
-session. When a bound stated in a step and a standing rule conflict, the standing rule wins:
-exceeding the question budget to avoid an assumption is correct, assuming something to stay inside
-it is not.
+These are constraints, not steps. They hold from invocation until the plan is approved, and they
+outrank any conflicting guidance that appears later in the session. When a bound stated in a step
+and a standing rule conflict, the standing rule wins: exceeding the question budget to avoid an
+assumption is correct, assuming something to stay inside it is not.
 
-**A phase gate is a stop**, **A feature phase stays thin**, **A phase is reported as n of total**
-and **An approved plan lives in the repository** are the exception to the time limit: they hold
-after approval too, for as long as the plan has an unfinished phase, and across a cleared session.
-So does the second clause of **Explore is the only subagent before approval**, which governs which
-subagent implements a phase. **A pull request is edited through the REST API** holds from
-invocation to the last merged phase.
+**A phase gate is a stop**, **A feature phase stays thin**, **A phase is reported as n of total**,
+**An approved plan lives in the repository**, **A pull request is edited through the REST API** and
+the second clause of **Explore is the only subagent before approval**, which governs which
+subagent implements a phase, are the exception to the time limit: they hold after approval too, for
+as long as the plan has an unfinished phase, and across a cleared session.
 
 ### Never assume
 
@@ -105,11 +103,11 @@ because an oversized pull request cannot be taken back once the user is reading 
 ### A phase is reported as n of total
 
 Every report of a phase's state names it `Phase <n> of <total> — <name>` and gives the phase's
-current `Status` value verbatim, in step 11 and step 12 alike. Write `of <total>` always,
-including `Phase 1 of 1`: a bare `Phase 1` implies a sequence a single-phase plan does not have.
-Do not report a one-phase plan in the vocabulary of gates and phases. Use the `Status` value,
-never a synonym: a phase at a gate is `awaiting gate`, not "complete". `complete` is reported only
-after step 12 verifies `state MERGED`, and is never written to the plan.
+current `Status` value verbatim, in step 11 and step 12 alike. Write `of <total>` always, including
+`Phase 1 of 1`: a bare `Phase 1` implies a sequence a single-phase plan does not have. A one-phase
+plan is no exception. Use the `Status` value, never a synonym: a phase at a gate is `awaiting gate`,
+not "complete". `complete` is reported only after step 12 verifies `state MERGED`, and is never
+written to the plan.
 
 ### A pull request is edited through the REST API
 
@@ -147,8 +145,7 @@ select:EnterPlanMode,ExitPlanMode,mcp__context7__resolve-library-id,mcp__context
 
 ### 2. Dispatch on the argument
 
-The argument decides which path the skill takes. Never infer the path from anything else, and
-never go looking for a plan the user did not name.
+Never infer the path from anything else, and never go looking for a plan the user did not name.
 
 | Argument | Path |
 | --- | --- |
@@ -163,10 +160,9 @@ Path-shaped means it starts with `/`, `~`, `./` or `../`, or ends in `.md`. Test
 arg="<argument>"; [ -f "${arg/#\~/$HOME}" ]
 ```
 
-Expand a leading `~` before the test. A quoted `~` is not expanded, so `[ -f "~/x.md" ]` fails on
-a file that exists. Report the exact path, as given, when the test fails: a typo in a plan path
-must not become a feature request named after the typo. An approved plan is `plans/<slug>.md` in
-the repository, so a resume argument is normally that path.
+Expand a leading `~` before the test. A quoted `~` is not expanded, so `[ -f "~/x.md" ]` fails on a
+file that exists. Report the exact path, as given, when the test fails: a typo in a plan path must
+not become a feature request named after the typo.
 
 To resume, do all of this before touching anything:
 
@@ -180,9 +176,8 @@ To resume, do all of this before touching anything:
 ### 3. Enter plan mode
 
 Call `EnterPlanMode` unless the session is already in it; if it already is, continue in it rather
-than re-entering. Plan mode is what enforces this skill's restrictions, not frontmatter: no write
-can be auto-approved while planning, and the mode supplies both the draft plan's path and the
-`ExitPlanMode` approval gate.
+than re-entering. No write can be auto-approved while planning, and the mode supplies both the draft
+plan's path and the `ExitPlanMode` approval gate.
 
 Never pre-approve `ExitPlanMode`, whether through an `allowed-tools` entry here or an `allow` rule
 in settings. The plan-approval dialogue **is** `ExitPlanMode`'s permission prompt, so granting it
@@ -208,17 +203,15 @@ Every agent prompt is:
 
 ### 6. Research with Context7
 
-Resolve and query only libraries, frameworks or tools the feature actually names, capped at
-roughly three queries. Make no speculative lookups. Query results inform the questions asked in
-the next step, so research precedes the interview.
+Resolve and query only libraries, frameworks or tools the feature actually names, capped at roughly
+three queries. Make no speculative lookups.
 
 ### 7. Interview
 
-Collect the open questions, rank them by impact multiplied by uncertainty, and discard any that
-are immaterial or already answered. Ask the independent ones in batches of two to four per
-`AskUserQuestion` call: four questions in one call collect four answers for one model turn, where
-asking them separately costs four. Questions whose wording depends on an earlier answer go in a
-later round.
+Collect the open questions, rank them by impact multiplied by uncertainty, and discard any that are
+immaterial or already answered. Ask the independent ones in batches of two to four per
+`AskUserQuestion` call: batching costs one model turn where asking separately costs one each.
+Questions whose wording depends on an earlier answer go in a later round.
 
 Re-assess the queue between rounds. Stop when nothing material remains, roughly five material
 questions in the normal case. Honour explicit stop signals such as "stop", "done" or "proceed"
@@ -238,11 +231,14 @@ Every phase declares a change kind, and the kind decides how the work divides:
 | --- | --- | --- |
 | `feature` | Brings new functionality | Into the thinnest vertical slices that each work alone |
 | `uniform` | Repeats one known edit: a rename, a sweep, a refactor that preserves behaviour | By the edit, across as many files as it reaches |
+| `docs` | Ships prose: a document, a reference page, a skill, a README | By the document, or by a section a reader can act on alone |
 
-A change that is both is never one phase: split it, with the `uniform` phase ahead of the
-`feature` phases that build on it, carrying the tests that prove the behaviour unchanged. Tests
-for existing code and test-infrastructure work may be a phase of their own, ahead of the refactor
-whose behaviour they pin.
+A change that is both is never one phase: split it, with the `uniform` phase ahead of the `feature`
+phases that build on it, carrying the tests that prove the behaviour unchanged. Tests for existing
+code and test-infrastructure work may be a phase of their own, ahead of the refactor whose behaviour
+they pin. A `docs` phase is judged by what a reader can do or know once it merges; it needs no
+caller and no entry point, so **Slicing a feature** does not apply to it, and where a change ships
+prose and code the `docs` phase follows the `feature` phase whose behaviour it documents.
 
 #### Slicing a feature
 
@@ -260,10 +256,9 @@ Phase 1 is the thinnest end-to-end path that works for one real case, wired to a
 point. Later phases widen it: the second input, the error path, the remaining platform. Never
 plan a phase that only lays foundations, and never leave the wiring to a final phase.
 
-Size follows from the slice; it does not set it. Roughly 100 changed lines reviews comfortably and
-1000 does not, and the number of files touched weighs as much as the lines. Nothing caps the
-number of phases and nothing prefers fewer; where a feature slices into more than about five, ask
-whether to narrow the feature first.
+Size follows from the slice; it does not set it. Nothing caps the number of phases and nothing
+prefers fewer; where a feature slices into more than about five, ask whether to narrow the feature
+first.
 
 If the work divides, ask once with `AskUserQuestion`. Each option names the phases in order and
 what each delivers, the thin slicing first and a coarser split only where it is defensible. A
@@ -296,12 +291,13 @@ Write to the draft plan, using these sections. The plan's first heading names th
 - **Files** — the critical files to create or modify, naming existing functions and utilities
   that should be reused, with their paths. For a pattern repeated across many files, describe
   it once and list a few representative paths.
-- **Verification** — one numbered step per check. Each step is a command, what passing looks
-  like, and the command's output against the unchanged tree. At most once per phase, a step is
-  instead a check labelled `Judgement:` that names the sections or line ranges it reads and what
-  must hold in each. Also the rule-file paths the phase's own authoring falls under:
-  `~/.claude/rules/authored-documents.md` for markdown, `~/.claude/rules/code-comments.md` for
-  code.
+- **Verification** — one numbered step per check. Each step is a command, what passing looks like,
+  and the command's output against the unchanged tree. At most once per phase, a step is instead a
+  check labelled `Judgement:` that names the sections or line ranges it reads and what must hold in
+  each. Also the rule-file paths the phase's own authoring falls under:
+  `~/.claude/rules/authored-documents.md` for markdown, `~/.claude/rules/code-comments.md` for code.
+  Where the plan departs from one of those rules, the departure is written beside the path it
+  departs from, naming what replaces it and where it applies.
 - **Phases** — one block per phase, in the format below. A single-phase plan still carries one.
 - **Out of scope** — what this deliberately does not cover.
 - **Open questions** — anything left unresolved, if any.
@@ -326,16 +322,15 @@ A runbook phase block adds `Steps`, a numbered list of what the user performs, k
 `Deliverable`, `Branch` and `PR`, and carries `—` for `Kind`, `Complexity` and `Agent`. Its
 branch is `docs/<slug>-phase-<n>`.
 
-`Status` is one of `not started`, `in progress`, `awaiting gate`. `Kind` is `feature` or
-`uniform`, from step 8. `Deliverable` is one sentence naming what works once the phase merges, and
-is what the gate is judged against. `Complexity` is one of the three bands from step 8, and a band
+`Status` is one of `not started`, `in progress`, `awaiting gate`. `Kind` is `feature`, `uniform` or
+`docs`, from step 8. `Deliverable` is one sentence naming what works once the phase merges, and is
+what the gate is judged against. `Complexity` is one of the three bands from step 8, and a band
 other than `standard` is followed by an em dash and the clause that earns it. `Agent` is
-`implement-mechanical`, `implement-standard` or `implement-complex`, matching the band, or
-`inline`, set only when the user asks at the approval gate for the main session to implement the
-phase. Nothing in step 8 or elsewhere proposes `inline`, and it is not a missing agent name. Their
-spelling and the order of the fields are both fixed, because a resumed session reads this block
-cold and decides from it alone which phase runs next and what implements it. Keep the plan
-scannable but detailed enough to execute without re-deriving the research.
+`implement-mechanical`, `implement-standard` or `implement-complex`, matching the band, or `inline`,
+set only when the user asks at the approval gate for the main session to implement the phase.
+Nothing in step 8 or elsewhere proposes `inline`, and it is not a missing agent name. Their spelling
+and the order of the fields are both fixed, because a resumed session reads this block cold and
+decides from it alone which phase runs next and what implements it.
 
 ### 10. Review against best practices
 
@@ -344,10 +339,16 @@ assembled approach **as a whole** — its architecture, its sequencing, its fit 
 of the tools involved — rather than re-checking pieces already researched in step 6. Revise the
 plan according to what comes back, and state plainly what the review checked and what it changed.
 
-Run every Verification command against the unchanged tree and record its output in the step. The
-commands are read-only, so plan mode permits them. A command that errors, or that already reports
-the post-change result, is wrong and is fixed before approval: a check first run at the gate is a
-check the phase was never held to.
+Run every Verification command against the unchanged tree and record its output in the step, with
+the base commit the tree was at. The commands are read-only, so plan mode permits them. A command
+that errors, or that already reports the post-change result, is wrong and is fixed before approval:
+a check first run at the gate is a check the phase was never held to.
+
+Then read the plan against itself. Every literal the Approach mandates must survive the patterns
+Verification greps for; the plan's prose must obey the register rules its Decisions set; every
+Verification assertion must hold of what the Approach fixes; and every artefact the phase writes
+must have its content fixed here, not left to the implementer. A contradiction is a question for
+step 7 where it is material, an edit where it is not.
 
 If the review surfaces a new ambiguity, return to step 7 and ask about it. Never resolve a review
 finding by assumption, and never suppress a finding to avoid another question.
@@ -367,15 +368,18 @@ this session: it goes to **A parked phase**, after **Delegating the implementati
 A phase closes in this order, whatever its gate:
 
 1. Create the phase branch from the current remote base branch: `feat/<slug>-phase-<n>` for a
-   `feature` or `uniform` phase, `docs/<slug>-phase-<n>` for a runbook.
+   `feature` or `uniform` phase, `docs/<slug>-phase-<n>` for a `docs` phase or a runbook. Where
+   that base has moved since step 10 recorded the Verification outputs, re-run each of the phase's
+   commands here, while the tree still matches the base, and write the refreshed output into its
+   step: a baseline measured on a base that no longer exists proves nothing.
 2. Put the plan at `plans/<slug>.md`. On the first phase, `mkdir -p plans` and move it there from
    the draft plan's path; later phases find it there already.
-3. Write `Status: in progress` into the phase block, commit the plan alone, and push the branch,
-   so a session that dies mid-phase loses nothing.
+3. Write `Status: in progress` into the phase block, commit the plan alone, and push the branch.
 4. Read the rule files whose globs match what this phase authors, before any edit:
    `~/.claude/rules/authored-documents.md` for markdown, `~/.claude/rules/code-comments.md` for
-   code, both where the phase writes both. A path-scoped rule otherwise reaches the context
-   window no earlier than the first `Write`, by which point that file's prose is composed.
+   code, both where the phase writes both, and read any override the plan wrote beside the path. A
+   path-scoped rule otherwise reaches the context window no earlier than the first `Write`, by which
+   point that file's prose is composed.
 5. A PR gate: implement the phase as the next section sets out, by delegating it or, where it is
    marked `Agent: inline`, in this session. A runbook gate: report the numbered steps and continue
    to item 8 in the same turn. Nothing in the pull request depends on the steps having been
@@ -384,18 +388,20 @@ A phase closes in this order, whatever its gate:
    recorded. Read only what a judgement check names.
 7. Count the changed files, the plan file excluded, and re-read the phase's `Deliverable`. A
    `feature` phase over ten changed files, or one whose deliverable no longer stands on its own,
-   stops here under **A feature phase stays thin**: record the count in `Notes`, propose a
-   narrower boundary and write it into `Notes` beside the count, in enough detail to act on in a
-   session that no longer holds the report, commit the plan alone and push, and end the turn with
-   none of the phase's work committed and `Status: in progress`.
+   stops here under **A feature phase stays thin**: record the count in `Notes`, propose a narrower
+   boundary and write it into `Notes` beside the count, in enough detail to act on in a session that
+   no longer holds the report, append the attempt's row as `abandoned-thin`, commit the plan and the
+   row alone and push, and end the turn with none of the phase's work committed and
+   `Status: in progress`.
 8. Commit the work, push, and open the pull request with `gh pr create`. A runbook phase has no
    work to commit, and its pull request carries the plan alone.
 9. Write `Status: awaiting gate` and the PR number and URL into the phase block, append the
-   phase's row to `.spec/spec-calibration.md` as `references/calibration.md` specifies (a runbook
-   phase appends none), commit both with the plan in one commit, and push.
-10. Report under the heading `Phase <n> of <total> — <name>: awaiting gate`, give the PR number
-    and URL and the count of changed files, state what passed and what did not in the phase's
-    verification, and end the turn.
+   phase's row to `.spec/spec-calibration.md` as `references/calibration.md` specifies, creating
+   that file from the reference where it does not exist (a runbook phase appends none), commit both
+   with the plan in one commit, and push.
+10. Report under the heading `Phase <n> of <total> — <name>: awaiting gate`, give the PR number and
+    URL and the count of changed files, state what passed and what did not in the phase's
+    verification, print no `/clear` pair, and end the turn.
 
 Never merge the pull request. The merge is the user's act and it is what the gate waits for.
 
@@ -406,12 +412,12 @@ it. This session implements nothing, and keeps the branch, the verification, the
 pull request and every edit to the plan file. Name that subagent in the `Agent` call rather than
 relying on the band to attract it.
 
-A phase marked `Agent: inline` is implemented by this session and launches no subagent. The
-branch, the verification, the commits, the pull request and the plan edits are unchanged. The
-round trip is delegation-only. An inline phase fixes its own verification failure in place in
-one repair pass, and a second failure reaches the repair stop below without a hand-back, because
-a second failure is evidence the plan is wrong. Its row's `Round trips` still reads `—`, since the
-column counts hand-backs to a subagent, and the repair is recorded in the phase's `Notes`.
+A phase marked `Agent: inline` is implemented by this session and launches no subagent. Items 1 to
+10 are unchanged. The round trip is delegation-only. An inline phase fixes its own verification
+failure in place in one repair pass, and a second failure reaches the repair stop below without a
+hand-back, because a second failure is evidence the plan is wrong. Its row's `Round trips` still
+reads `—`, since the column counts hand-backs to a subagent, and the repair is recorded in the
+phase's `Notes`.
 
 Give the subagent a fully prescriptive prompt. It starts with no plan and no conversation, so
 anything left implicit is left wrong:
@@ -419,8 +425,8 @@ anything left implicit is left wrong:
 - The plan file's absolute path, the phase number, and the phase's `Scope` verbatim.
 - The Approach and Files entries that bear on this phase, with the paths, the existing functions
   and patterns to reuse, and the conventions to follow.
-- The rule files of item 4, by path. A subagent starts in its own context, so the item 4 read does
-  not carry into it.
+- The rule files of item 4, by path, and verbatim any override the plan wrote beside a path. A
+  subagent starts in its own context, so the item 4 read does not carry into it.
 - The absolute path of an overflow file under the session scratchpad directory, for verbatim
   output the report cannot carry.
 
@@ -441,16 +447,15 @@ already answered; a message would ask it again, so its report goes straight to t
 for a second failure.
 
 A phase gets one round trip, counting every verification failure rather than every failing step: a
-second failure of a different step is still a second failure. A second failure is a gap in the
-plan, not in the subagent, and this session does not implement the repair. The loop is implement,
-verify, repair once, re-specify, re-delegate. At that stop:
+second failure of a different step is still a second failure. A second failure is a gap in the plan,
+not in the subagent, and this session does not implement the repair. At that stop:
 
 - The turn ends with the verbatim failure reported, none of the phase's work committed and
   `Status: in progress`.
-- This session writes the gap, as a question, and the verbatim text of the failing verification
-  step into the phase's `Notes`, beside the round trip, then commits the plan alone and pushes. A
-  cleared session no longer holds the report, so a question left only there cannot be put to the
-  user.
+- This session writes the gap, as a question, and the verbatim text of the failing verification step
+  into the phase's `Notes`, beside the round trip, appends the attempt's row as `abandoned-repair`,
+  then commits the plan and the row alone and pushes. A cleared session no longer holds the report,
+  so a question left only there cannot be put to the user.
 - The working tree stays dirty. The failing edits are the evidence for what went wrong.
 - The gap goes to the user as a question under **Never assume**. The answer is written into the
   plan's Decisions, Approach or Files, and the phase is then implemented afresh at the band the
@@ -496,12 +501,10 @@ Never take the report at face value.
 3. Anything else — `OPEN`, `CLOSED`, no such PR, a `gh` error: report the output verbatim, leave
    `Status: awaiting gate`, and end the turn. Do not proceed on the user's assurance that it
    merged.
-4. Never check whether the phase branch is an ancestor of the base branch, and never require a
-   merge commit. A squash merge replays the branch as one new commit, so a merged PR fails both
-   checks. `state` is the only strategy-independent signal.
+4. Never check whether the phase branch is an ancestor of the base branch, and never require a merge
+   commit. A squash merge replays the branch as one new commit, so a merged PR fails both checks.
 
-A runbook phase reaches this step the same way, through the pull request step 11 opens: the merge
-confirms the steps ran, and item 1's `gh pr view` call verifies it like any other phase's.
+A runbook phase reaches this step the same way: the merge confirms the steps ran.
 
 When the last phase's merge is verified, report it as
 `Phase <total> of <total> — <name>: complete`, say that no phase follows, print no pair, and stop.
