@@ -337,7 +337,7 @@ unchanged tree.
 ## Phases
 
 ### Phase 1 — Weed the eight defects
-- Status: in progress
+- Status: awaiting gate
 - Kind: docs
 - Deliverable: A plan's approval gate reads the plan against itself; a prose phase declares a kind
   whose rules fit it; a one-phase report has one unambiguous form; a phase gate prints no resume
@@ -349,10 +349,20 @@ unchanged tree.
 - Agent: implement-standard
 - Gate: PR
 - Branch: docs/weed-the-spec-skills-defects-phase-1
-- PR: —
+- PR: #161 — https://github.com/TomBorglum/wsl-cloud-init/pull/161
 - Scope: Every edit in the Approach, in its order: the 14 donor cuts first, then fixes 1 to 9. All
   25 Verification steps cover it.
-- Notes: `Kind: docs` is the kind this phase introduces; the skill as it stands defines only
+- Notes: One round trip. It was not a verification failure: all 25 steps passed on the first
+  hand-back. Three sentences in `references/calibration.md` were left false by fix 8, which moves
+  the columns and the decision rule out of `.spec/spec-calibration.md`, and the sentence stating
+  what the table is for was dropped from the data file with nowhere left to live. The subagent
+  flagged both and declined them as out of scope, so they went back to it rather than being
+  edited here. Step 1 lands at 496, not the expected 495: the inline paragraph needs six lines at
+  100 columns where the donor table predicted five. Two plan defects, neither blocking: the
+  Approach miscounted the reference’s existing sections (6 collection-protocol bullets, not 7; 8
+  column definitions, not 9; 4 limits, not 5), and the new exception index drops the REST-API
+  rule’s narrower scope, “from invocation to the last merged phase”, in favour of the shared one,
+  which follows from text the plan quoted verbatim. `Kind: docs` is the kind this phase introduces; the skill as it stands defines only
   `feature` and `uniform`, so the value will not be found in the Kind table until this phase
   merges. The branch takes the `docs/` prefix the same fix assigns to the kind.
 
