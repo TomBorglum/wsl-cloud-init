@@ -103,11 +103,11 @@ because an oversized pull request cannot be taken back once the user is reading 
 ### A phase is reported as n of total
 
 Every report of a phase's state names it `Phase <n> of <total> — <name>` and gives the phase's
-current `Status` value verbatim, in step 11 and step 12 alike. Write `of <total>` always, including
-`Phase 1 of 1`: a bare `Phase 1` implies a sequence a single-phase plan does not have. A one-phase
-plan is no exception. Use the `Status` value, never a synonym: a phase at a gate is `awaiting gate`,
-not "complete". `complete` is reported only after step 12 verifies `state MERGED`, and is never
-written to the plan.
+current `Status` value verbatim, in step 2, step 11 and step 12 alike. Write `of <total>` always,
+including `Phase 1 of 1`: a bare `Phase 1` implies a sequence a single-phase plan does not have. A
+one-phase plan is no exception. Use the `Status` value, never a synonym: a phase at a gate is
+`awaiting gate`, not "complete". `complete` is reported only after `gh pr view` reports
+`state MERGED`, and is never written to the plan.
 
 ### A pull request is edited through the REST API
 
@@ -170,8 +170,15 @@ To resume, do all of this before touching anything:
 2. Run `git log --oneline -15` and `git status --short`.
 3. State which phase is next, what its gate is, what implements it, and what the plan's `Status`
    fields say.
-4. Do not call `EnterPlanMode`. The `Status` of the phase the session lands on decides the step:
-   `not started` and `in progress` go to the selector in step 11, `awaiting gate` goes to step 12.
+4. Do not call `EnterPlanMode`. Walk the phase blocks in order, verifying each phase at
+   `awaiting gate` with `gh pr view <number> --json state`. State `MERGED` means the phase is
+   finished: report it `complete` under **A phase is reported as n of total**, and continue the
+   walk past it. Any other state goes to step 12. Once the walk has passed every gate, the first
+   phase at `not started` or `in progress` goes to the selector in step 11, and where no phase
+   remains the plan is finished and step 12's closing paragraph says how to report it. The walk
+   writes nothing to the plan. A merged phase keeps `Status: awaiting gate` there permanently, so
+   a session routing on that status alone re-verifies the same merge on every resume and never
+   reaches the next phase.
 
 ### 3. Enter plan mode
 
@@ -367,11 +374,18 @@ this session: it goes to **A parked phase**, after **Delegating the implementati
 
 A phase closes in this order, whatever its gate:
 
-1. Create the phase branch from the current remote base branch: `feat/<slug>-phase-<n>` for a
-   `feature` or `uniform` phase, `docs/<slug>-phase-<n>` for a `docs` phase or a runbook. Where
-   that base has moved since step 10 recorded the Verification outputs, re-run each of the phase's
-   commands here, while the tree still matches the base, and write the refreshed output into its
-   step: a baseline measured on a base that no longer exists proves nothing.
+1. Create the phase branch from the base branch's remote-tracking ref: run `git fetch`, then
+   `git switch -c <branch> origin/<base>`. `<branch>` is `feat/<slug>-phase-<n>` for a `feature`
+   or `uniform` phase, `docs/<slug>-phase-<n>` for a `docs` phase or a runbook. `<base>` is the
+   `baseRefName` of the previous phase's pull request, from
+   `gh pr view <number> --json baseRefName`, and on the first phase the name
+   `gh repo view --json defaultBranchRef --jq .defaultBranchRef.name` prints. Never check the base
+   branch out. `git switch` refuses a branch another worktree holds, so the checkout aborts
+   wherever the plan is worked in a worktree, while `git switch -c` never writes its start-point
+   and so cuts from `origin/<base>` in a worktree and a primary checkout alike. Where that base
+   has moved since step 10 recorded the Verification outputs, re-run each of the phase's commands
+   here, while the tree still matches the base, and write the refreshed output into its step: a
+   baseline measured on a base that no longer exists proves nothing.
 2. Put the plan at `plans/<slug>.md`. On the first phase, `mkdir -p plans` and move it there from
    the draft plan's path; later phases find it there already.
 3. Write `Status: in progress` into the phase block, commit the plan alone, and push the branch.
@@ -491,13 +505,17 @@ stop, or a session that died between items 3 and 9. A runbook phase is never fou
 
 ### 12. Advance through the gates
 
-Entered when the user reports a merge done, whether in the implementing session or a resumed one.
+Entered when the user reports a merge done, and from step 2's walk when a phase at `awaiting gate`
+is not merged.
 Never take the report at face value.
 
 1. Run `gh pr view <number> --json state,mergedAt,mergeCommit`.
 2. `state` is `MERGED`: report the phase `complete` and write nothing into the plan, which the
-   merge has already carried onto the base branch. Run `git fetch`, put the base branch back at
-   its refreshed remote tip, print `/clear` then `/spec plans/<slug>.md`, and end the turn.
+   merge has already carried onto the base branch. Leave the working tree on the phase branch and
+   name that branch in the report, with the fact that its work is merged. Move no branch and reset
+   nothing: step 11 item 1 cuts the next phase from `origin/<base>`, so the base branch needs no
+   local checkout here, and a `git reset --hard` onto it rewrites whichever branch the tree is on.
+   Print `/clear` then `/spec plans/<slug>.md`, and end the turn.
 3. Anything else — `OPEN`, `CLOSED`, no such PR, a `gh` error: report the output verbatim, leave
    `Status: awaiting gate`, and end the turn. Do not proceed on the user's assurance that it
    merged.
