@@ -1,5 +1,17 @@
 # Changelog
 
+## [3.9.0](https://github.com/TomBorglum/wsl-cloud-init/compare/v3.8.0...v3.9.0) (2026-12-14)
+
+
+### Features
+
+* **spec:** weed eight defects from the skill's own text ([#161](https://github.com/TomBorglum/wsl-cloud-init/issues/161)) ([f3ce42a](https://github.com/TomBorglum/wsl-cloud-init/commit/f3ce42a6005b16348d6395f8fdd49fd9e2d68629))
+
+
+### Bug Fixes
+
+* **spec:** advance past a merged gate and never move the base branch ([#164](https://github.com/TomBorglum/wsl-cloud-init/issues/164)) ([71cd008](https://github.com/TomBorglum/wsl-cloud-init/commit/71cd0089cb8c933f404ccfb33cd3a24187f6bd69))
+
 ## [3.8.0](https://github.com/TomBorglum/wsl-cloud-init/compare/v3.7.0...v3.8.0) (2026-12-10)
 
 
