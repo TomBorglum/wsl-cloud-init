@@ -225,7 +225,7 @@ the Pass column.
 ## Phases
 
 ### Phase 1 — Fix the gate advance
-- Status: in progress
+- Status: awaiting gate
 - Kind: docs
 - Deliverable: A resumed `/spec` session advances past a merged phase gate to the next phase, and
   every phase branch is cut from `origin/<base>` without the base branch being checked out, so the
@@ -234,7 +234,7 @@ the Pass column.
 - Agent: implement-mechanical
 - Gate: PR
 - Branch: docs/fix-the-spec-skills-gate-advance-phase-1
-- PR: —
+- PR: #164 — https://github.com/TomBorglum/wsl-cloud-init/pull/164
 - Scope: All six edits in the Approach section, applied to
   `wsl/user/.claude/skills/spec/SKILL.md` in the order they are written. Verification steps 1–11
   cover it.
