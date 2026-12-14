@@ -57,6 +57,12 @@ ever checks out or resets the base branch.
 - Step 12 item 2 loses its `git fetch`. Step 11 item 1 fetches before cutting the branch, so the
   gate's fetch is redundant.
 - The skill is one phase, at the user's direction at step 8, rather than one phase per defect.
+- The Verification fold squeezes runs of spaces. `tr '\n' ' '` alone leaves a wrapped line's
+  indent, so four spaces stand where the phrase has one and a literal `grep -F` misses it. Steps 6
+  and 7 both wrap across an indented continuation and both read `0` against the finished text until
+  `tr -s ' '` is in the pipe. Corrected during Phase 1 against the base values, which are `0` for
+  both either way, so the fold's defect could not show until the text landed. The phrases the steps
+  assert and their Pass values are unchanged.
 
 ## Approach
 
@@ -180,11 +186,11 @@ own report is held to the rule.
 ## Verification
 
 Steps 1–9 run from the repository root with
-`S=wsl/user/.claude/skills/spec/SKILL.md` and the file folded to one line, so a phrase that wraps
-across lines still matches:
+`S=wsl/user/.claude/skills/spec/SKILL.md`, the file folded to one line and its runs of spaces
+squeezed, so a phrase that wraps across an indented continuation still matches:
 
 ```
-tr '\n' ' ' < "$S" | grep -cF -- '<phrase>'
+tr '\n' ' ' < "$S" | tr -s ' ' | grep -cF -- '<phrase>'
 ```
 
 Outputs below are against the unchanged tree at base `d69114a`. Each step passes on the value in
@@ -202,7 +208,7 @@ the Pass column.
 | 8 | ``Entered when the user reports a merge done, whether in the implementing session or a resumed one.`` | 1 | 0 |
 | 9 | ``after step 12 verifies `state MERGED` `` | 1 | 0 |
 
-10. `tr '\n' ' ' < "$S" | grep -cF -- 'in step 2, step 11 and step 12 alike'` — base `d69114a`
+10. `tr '\n' ' ' < "$S" | tr -s ' ' | grep -cF -- 'in step 2, step 11 and step 12 alike'` — base `d69114a`
     prints `0`; passes on `1`.
 
 11. **Judgement:** read the final text of step 2 item 4, step 11 closing-order item 1, step 12's
@@ -232,7 +238,10 @@ the Pass column.
 - Scope: All six edits in the Approach section, applied to
   `wsl/user/.claude/skills/spec/SKILL.md` in the order they are written. Verification steps 1–11
   cover it.
-- Notes: —
+- Notes: Verification steps 6 and 7 read `0` against the finished text under the fold as the
+  approved plan wrote it. Both phrases are present once; `tr '\n' ' '` cannot match a phrase that
+  wraps across an indented continuation. The fold now squeezes spaces, as Decisions records. No
+  round trip: the text needed no repair.
 
 ## Out of scope
 
